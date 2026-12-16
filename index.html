@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>潮间游戏厅 · 逆潮 &amp; 小满湾</title>
+<title>潮间游戏厅 · 逆潮、小满湾与蚀光</title>
 <meta name="theme-color" content="#f8f7f2">
-<meta name="description" content="沿着潮汐港的海岸冲刺，或在小满湾收一茬萝卜。两款可以直接在浏览器里玩的小游戏，也能下载后离线打开。">
+<meta name="description" content="在潮汐港竞速、到小满湾种地，或前往雪山重启观测站。三款可以直接在浏览器里玩的小游戏，也能下载后离线打开。">
 <link rel="icon" href="tide.svg" type="image/svg+xml">
 <style>
 *{box-sizing:border-box}
@@ -13,7 +13,7 @@
 body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none;touch-action:manipulation}
 a:focus-visible{outline:3px solid #1475e0;outline-offset:5px}
-.wrap{margin:auto;width:min(91.5%,1248px);padding:clamp(20px,4.7vh,58px) 0 26px}
+.wrap{margin:auto;width:min(92%,1460px);padding:clamp(20px,4.7vh,58px) 0 26px}
 header,.brand,.tools,.button,.download,.caption,.subtitle,footer{display:flex;align-items:center}
 header{justify-content:space-between;gap:24px}
 .brand{gap:14px}.brand img{width:60px;height:60px}
@@ -25,15 +25,15 @@ h1{font-size:clamp(22px,2.1vw,32px);line-height:1.2;letter-spacing:.025em;font-w
 .tools a:last-child{border:1px solid #bfc4c5;border-radius:999px;padding:10px 17px}
 .tools svg,.download svg,.button svg{width:18px;height:18px;flex-shrink:0}
 svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-main{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,2.7vw,42px);margin:clamp(32px,6.8vh,78px) 0 clamp(32px,6vh,67px)}
+main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(19px,1.9vw,32px);margin:clamp(32px,6.8vh,78px) 0 clamp(32px,6vh,67px)}
 article{min-width:0;--accent:#c03b10}
-article.farm{--accent:#12725a}
+article.farm{--accent:#12725a}article.umbra{--accent:#3859ab}
 .shot{display:block;position:relative;overflow:hidden;border-radius:15px;background:#d8e3da;box-shadow:0 1px 0 #16233112}
 .shot img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;transition:transform .55s cubic-bezier(.22,.65,.29,1)}
 .caption{margin:25px 0 13px;gap:13px;color:var(--accent);font-weight:700;font-size:14px;letter-spacing:.07em}
 .caption span{font:750 14px/1 ui-monospace,Menlo,monospace;border:1px solid currentColor;padding:3px 6px;border-radius:5px}
 .caption i{height:1px;background:var(--line);flex:1}
-h2{font-size:clamp(32px,3vw,45px);line-height:1.2;letter-spacing:.025em;font-weight:900}
+h2{font-size:clamp(30px,2.75vw,41px);line-height:1.2;letter-spacing:.025em;font-weight:900}
 h2 span{font-size:12px;white-space:nowrap;letter-spacing:.17em;margin-left:16px;vertical-align:middle;color:var(--gray);font-weight:700}
 article p{margin-top:10px;color:#46505a;font-size:clamp(14px,1.14vw,17px);line-height:1.7}
 .actions{display:flex;gap:25px;align-items:center;margin-top:24px}
@@ -45,6 +45,11 @@ footer{border-top:1px solid var(--line);padding-top:19px;justify-content:space-b
 footer a{display:inline-flex;align-items:center;gap:5px;font-weight:650;white-space:nowrap}
 footer svg{width:16px;height:16px}
 @media(hover:hover){.shot:hover img{transform:scale(1.035)}.button:hover{background:var(--accent)}.tools a:hover,.download:hover,footer a:hover,h2 a:hover{color:var(--accent,#145f90);text-decoration:underline;text-underline-offset:5px}}
+@media(min-width:711px) and (max-width:1110px){.actions{gap:13px}.download span{display:none}.button{padding:13px 19px}article p{font-size:14px}.caption{margin-top:19px}}
+@media(min-width:711px) and (max-width:949px){
+  .wrap{max-width:772px}main{grid-template-columns:1fr;gap:30px}article{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);grid-template-rows:auto auto auto 1fr;column-gap:25px;align-items:center}
+  .shot{grid-row:1/5}.caption{margin:1px 0 8px}article p{margin-top:7px}.actions{margin-top:14px}
+}
 @media(max-width:865px){.actions{gap:18px}.button{padding:13px 22px}.download span{display:none}.brand img{width:52px;height:52px}.brand span{font-size:10px}.tools{gap:17px}}
 @media(max-width:710px){.wrap{width:min(90%,525px)}main{grid-template-columns:1fr;gap:46px;margin:30px 0 37px}.caption{margin:17px 0 9px;font-size:13px}.caption span{font-size:12px}.actions{margin-top:17px;gap:21px}.button{font-size:15px;padding:14px 25px}.download span{display:inline}.tools{gap:14px}.tools a:last-child{padding:8px 11px;font-size:13px}.tools a:first-child{font-size:12px;gap:3px}.tools a:first-child svg{width:13px}header{gap:8px}.brand{gap:9px}.brand img{width:45px;height:45px}h1{font-size:20px}.brand span{font-size:9px}.shot{border-radius:11px}.caption i{flex:1}footer{align-items:flex-start;flex-direction:column}}
 @media(max-width:370px){.tools a:first-child span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.tools{gap:9px}.tools a:last-child{font-size:12px;padding:8px;gap:4px}.actions{gap:14px}.download span{display:none}.brand img{width:37px;height:37px}h1{font-size:18px}.brand span{font-size:8px}}
@@ -70,7 +75,7 @@ footer svg{width:16px;height:16px}
   <a class="shot" href="riftline/" aria-label="试玩逆潮"><img src="riftline/preview.jpg" alt="《逆潮》实机画面，竞速艇在落日下驶向跨海大桥"></a>
   <div class="caption"><span>01</span>单圈竞速<i></i></div>
   <h2><a href="riftline/">逆潮<span lang="en">RIFTLINE</span></a></h2>
-  <p>在潮汐港迎着落日出发，压过青色加速带，抢先冲线。</p>
+  <p>迎着落日驶上跨海赛道，抢先冲线。</p>
   <div class="actions">
    <a class="button" href="riftline/" aria-label="在线试玩逆潮"><svg aria-hidden="true"><use href="#play"/></svg>开始比赛</a>
    <a class="download" href="riftline/index.html" download="逆潮-单圈试玩.html" aria-label="下载逆潮离线版"><svg aria-hidden="true"><use href="#down"/></svg>下载离线版 <span>3.0 MB</span></a>
@@ -80,14 +85,24 @@ footer svg{width:16px;height:16px}
   <a class="shot" href="xiaoman-bay/" aria-label="试玩小满湾"><img src="xiaoman-bay/preview.jpg" alt="《小满湾》实机画面，农舍、沙滩和一块种着萝卜的菜地"></a>
   <div class="caption"><span>02</span>像素农场<i></i></div>
   <h2><a href="xiaoman-bay/">小满湾<span lang="en">XIAOMAN BAY</span></a></h2>
-  <p>在海边种一片菜园，退潮去捡彩贝，入夜到灯塔看烟花。</p>
+  <p>在海边种菜赶海，点亮灯塔花会。</p>
   <div class="actions">
    <a class="button" href="xiaoman-bay/" aria-label="在线试玩小满湾"><svg aria-hidden="true"><use href="#play"/></svg>进入农场</a>
    <a class="download" href="xiaoman-bay/index.html" download="小满湾-像素农场.html" aria-label="下载小满湾离线版"><svg aria-hidden="true"><use href="#down"/></svg>下载离线版 <span>4.2 MB</span></a>
   </div>
  </article>
+ <article class="umbra">
+  <a class="shot" href="umbra/" aria-label="试玩蚀光"><img src="umbra/preview.jpg" alt="《蚀光》实机画面，日食下的雪线观测站与发光的棱体"></a>
+  <div class="caption"><span>03</span>科幻射击<i></i></div>
+  <h2><a href="umbra/">蚀光<span lang="en">UMBRA</span></a></h2>
+  <p>在日食下收集晶核，重启雪线观测站。</p>
+  <div class="actions">
+   <a class="button" href="umbra/" aria-label="在线试玩蚀光"><svg aria-hidden="true"><use href="#play"/></svg>进入行动</a>
+   <a class="download" href="umbra/index.html" download="蚀光-雪线观测站.html" aria-label="下载蚀光离线版"><svg aria-hidden="true"><use href="#down"/></svg>下载离线版 <span>3.5 MB</span></a>
+  </div>
+ </article>
 </main>
-<footer><span>两款游戏都能直接在浏览器里玩，手机建议横屏。下载后双击打开即可离线游玩。</span><a href="https://github.com/yuanziwen100/browser-game-duo#readme">查看玩法与按键<svg aria-hidden="true"><use href="#arrow"/></svg></a></footer>
+<footer><span>三款游戏都能直接在浏览器里玩，手机建议横屏。下载后双击打开即可离线游玩。</span><a href="https://github.com/yuanziwen100/browser-game-duo#readme">查看玩法与按键<svg aria-hidden="true"><use href="#arrow"/></svg></a></footer>
 </div>
 </body>
 </html>

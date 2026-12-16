@@ -58,4 +58,19 @@ async function farming() {
   publish('xiaoman-bay', html);
 }
 
-await Promise.all([racing(), farming()]);
+async function observatory() {
+  const dir = path.join(root, 'umbra');
+  const assets = path.join(dir, 'art');
+  const art = Object.fromEntries(fs.readdirSync(assets)
+    .filter(file => file.endsWith('.webp')).sort()
+    .map(file => [path.basename(file, '.webp'), dataURL(path.join(assets, file), 'webp')]));
+  const js = await bundle(dir, 'src/app.js', { define: { __DEBUG__: 'false' } });
+  const license = read(path.join(dir, 'THREE-LICENSE.txt'));
+  const html = read(path.join(dir, 'src/shell.html'))
+    .replace('/*STYLE*/', () => read(path.join(dir, 'src/app.css')))
+    .replace('/*CODE*/', () => 'const ART=' + JSON.stringify(art) + ';\n' +
+      script(js) + '\n/*' + license + '*/');
+  publish('umbra', html);
+}
+
+await Promise.all([racing(), farming(), observatory()]);
