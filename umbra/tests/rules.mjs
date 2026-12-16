@@ -8,6 +8,23 @@ for(const level of [0,1,2])for(const x of [-1,0,1])for(const y of [-1,2,3])for(c
  g.advance(.3,{fire:true});assert(g.p.charge<max);assert(g.reload());g.advance(g.stat.refill+.02);assert.equal(g.p.charge,max);
  assert(g.install(2,-1));assert.equal(g.p.charge,24);assert(!g.install(1,4));assert(!g.install(0,3));
 }
+// Check the post-attack interval independently of the initial warning and orb velocity.
+for(const level of [0,1,2]){
+ const g=new Mission(level);
+ g.rng=()=>.5;
+ for(const [type,stage,base,wind] of [
+  ['shard',0,3,.77],['wisp',0,3.7,.56],['spire',0,3.3,.77],
+  ['eclipse',0,1.45,.86],['eclipse',1,1.2,.86],['eclipse',2,.95,.86]
+ ]){
+  const e=g.spawn(0,20,3,-1,type);
+  Object.assign(e,{active:true,stage,cd:0});
+  g.updateFoe(e,.01);
+  assert.equal(e.wind,wind);
+  for(let i=0;i<100&&e.wind>0;i++)g.updateFoe(e,.01);
+  assert.equal(g.orbs.at(-1)?.source,e);
+  assert(Math.abs(e.cd-base*g.lvl.delay*.75)<1e-6,type+' recovery at level '+level);
+ }
+}
 const stage=()=>{
  const g=new Mission(1);g.owned.fill(true);
  g.foes=g.foes.filter(e=>e.big);let a=g.spawn(0,19,1.68,-1,'shard'),b=g.spawn(3,17,1.68,-1,'shard');g.p.pitch=0;return [g,a,b]

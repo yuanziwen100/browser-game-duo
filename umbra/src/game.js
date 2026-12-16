@@ -5,6 +5,8 @@ export const levels=[
  {name:'标准',desc:'需要躲开来袭的光球',damage:1,hp:1,delay:1,aim:1},
  {name:'极夜',desc:'棱体更强，蓄能更快',damage:1.35,hp:1.42,delay:.83,aim:.76}
 ];
+// Scale recovery only. Difficulty also affects orb speed, and the warning has its own timer.
+const FOE_RECOVERY_SCALE=.75;
 const xyz=(x,y,z)=>({x,y,z});
 const distance=(a,b)=>hypot(a.x-b.x,a.y-b.y,a.z-b.z);
 const planar=(a,b)=>hypot(a.x-b.x,a.z-b.z);
@@ -270,7 +272,7 @@ export class Mission{
      if(e.spire||e.big)for(let s of [-1,1])this.fireOrb(e,e.focus,s*(e.big?.16:.21));
      if(e.big&&e.stage>0)for(let s of [-1,1])this.fireOrb(e,e.focus,s*.33);
     }
-    e.cd=(e.big?1.45-e.stage*.25:e.spire?3.3:e.wisp?3.2+this.rng():2.6+this.rng()*.8)*this.lvl.delay;
+    e.cd=(e.big?1.45-e.stage*.25:e.spire?3.3:e.wisp?3.2+this.rng():2.6+this.rng()*.8)*this.lvl.delay*FOE_RECOVERY_SCALE;
    }
   }else{
    e.cd=max(0,e.cd-aiDT);
