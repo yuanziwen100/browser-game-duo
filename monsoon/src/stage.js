@@ -164,7 +164,7 @@ export async function createStage(canvas,settings){
     roll:roll*motion,fall:clamp(-p.vy/7.7,-1,1)*motion,dip:p.dip*motion,kick:clamp(kick,-.37,1.26)*(.77+.23*motion),
     punch:clamp(punch,-.37,1.29),flame:clamp(flame/.044),sx:sx*motion,sy:sy*motion,reload:rld,swap:sin(P*p.swap/.436),lightAngle:-p.yaw
    };
-   env.draw(t,hand,{t,hurt:Math.min(.84,.127*step(46,4,p.hp)+hurt*.527),focus:A,dash:p.run*.296+attack*.093*motion,flash:flame*.115});
+   env.draw(t,g.stat.scope&&A>.66?null:hand,{t,hurt:Math.min(.84,.127*step(46,4,p.hp)+hurt*.527),focus:A,dash:p.run*.296+attack*.093*motion,flash:flame*.115});
    shake*=exp(-dt*21);hurt*=exp(-dt*5.61);bump*=exp(-dt*17);attack*=exp(-dt*34);
    roll*=exp(-dt*24);sx*=exp(-dt*12);sy*=exp(-dt*13);flame=max(0,flame-dt)
  }

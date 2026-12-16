@@ -135,7 +135,7 @@ function respond(e){
   case 'hit':audio.cue('hit',{dead:e.dead,critical:e.critical},pan);break;
   case 'damage':audio.cue('damage',g.p.hp,pan);break;
   case 'rung':audio.cue('rung',e.index);break;
-  case 'step':audio.cue('step',{quiet:e.quiet,wood:e.ground==='wood'});break;
+  case 'step':case 'land':audio.cue(e.type,e);break;
   case 'enemy':audio.cue('enemy',{hit:e.hit,distance:e.distance},pan);break;
   case 'reload':audio.cue('reload',e.duration);break;
   case 'station':audio.cue('station',g.progress===2?2:e.id);break;
@@ -147,7 +147,7 @@ function respond(e){
 }
 function yaw(dx,dy){
  if(mode!=='play')return;
- const mult=settings.sensitivity*.00221*(1-.32*g.p.aim);
+ const mult=settings.sensitivity*.00221*(g.stat.scope?1/(1+(g.stat.zoom-1)*g.p.aim):1-.32*g.p.aim);
  g.p.yaw-=dx*mult;g.p.pitch=clamp(g.p.pitch-dy*mult,-1.39,1.39);stage.sway(dx,dy)
 }
 function axes(){
@@ -196,7 +196,7 @@ function keydown(e){
  else if(k==='KeyF')g.interact();
  else if(k==='KeyR')g.reload();
  else if(k==='Space')g.jump();
- else if(k==='Digit1'||k==='Digit2')g.select(Number(k.at(-1))-1);
+ else if(/^Digit[123]$/.test(k))g.select(Number(k.at(-1))-1);
  else if(k==='KeyC'&&!g.p.climb)g.p.low=!g.p.low;
  else if(k==='KeyV')control.tap=true;
 }
@@ -243,7 +243,7 @@ app.addEventListener('pointerdown',e=>{
     if(k==='left'||k==='right')keys.add(k==='left'?'KeyQ':'KeyE');
     if(k==='dash')keys.add('ShiftLeft');
     if(k==='low'&&!g.p.climb){g.p.low=!g.p.low;b.textContent=g.p.low?'站起':'蹲下'}
-    if(k==='swap')g.select(1-g.kind);
+    if(k==='swap')g.cycle();
     if(k==='reload')g.reload();
     if(k==='jump')g.jump();
     if(k==='use')g.interact();
@@ -279,7 +279,7 @@ function movePad(e){
  const scale=a.width*.28/Math.max(1,Math.hypot(control.mx,control.mz));
  $('#stick i').style.transform='translate('+control.mx*scale+'px,'+(-control.mz*scale)+'px)'
 }
-window.addEventListener('wheel',e=>{if(mode==='play'&&Math.abs(e.deltaY)>1){e.preventDefault();g.select(1-g.kind)}},{passive:false});
+window.addEventListener('wheel',e=>{if(mode==='play'&&Math.abs(e.deltaY)>1){e.preventDefault();g.cycle(Math.sign(e.deltaY))}},{passive:false});
 window.addEventListener('mousemove',e=>{
  if(mode==='play'&&control.lock&&Math.abs(e.movementX)<900&&Math.abs(e.movementY)<900)yaw(e.movementX,e.movementY)
 });
@@ -320,10 +320,11 @@ window.addEventListener('resize',()=>{
  }
 });
 function advance(dt){
- if(keys.has('ArrowLeft'))g.p.yaw+=dt*2.18;
- if(keys.has('ArrowRight'))g.p.yaw-=dt*2.18;
- if(keys.has('ArrowUp'))g.p.pitch=clamp(g.p.pitch+dt*1.4,-1.39,1.39);
- if(keys.has('ArrowDown'))g.p.pitch=clamp(g.p.pitch-dt*1.4,-1.39,1.39);
+ const turn=dt/(1+(g.stat.zoom-1)*g.p.aim);
+ if(keys.has('ArrowLeft'))g.p.yaw+=turn*2.18;
+ if(keys.has('ArrowRight'))g.p.yaw-=turn*2.18;
+ if(keys.has('ArrowUp'))g.p.pitch=clamp(g.p.pitch+turn*1.4,-1.39,1.39);
+ if(keys.has('ArrowDown'))g.p.pitch=clamp(g.p.pitch-turn*1.4,-1.39,1.39);
  const [mx,mz]=axes();
  const drag=control.drag;
  if(drag?.click&&!control.lock&&showTip&&performance.now()-drag.stamp>138){

@@ -1,5 +1,5 @@
 import {LEAN,leanLimit,ledge,ceiling,startClimb,climbFrame} from './traversal.js';
-import {SPAWN,gate,stations,mods,models,specs,solidAt,supportAt,clear,worldRay,onPier} from './layout.js';
+import {SPAWN,gate,stations,mods,models,specs,solidAt,supportAt,clear,worldRay,surfaceAt} from './layout.js';
 import {clamp,mix,step,damp,wrap,random,TAU,planar,dist,v3,facing,targetYaw} from './math.js';
 import {field} from './nav.js';
 export {fmtTime as clock} from './math.js';
@@ -41,7 +41,7 @@ export class Mission{
   if(this.boss?.dead){x=0;z=15.481}
   const cooldown=this.time>0?3.48:1.1;
   Object.assign(p,{x,z,y:0,eye:1.631,vx:0,vz:0,vy:0,yaw:x===0?(this.boss?.dead?PI:0):x<0?-2.15:2.17,pitch:x===0?-.012:-.029,hp:100,
-   cd:0,reload:0,hurt:0,safe:cooldown,aim:0,run:0,step:0,speed:0,bob:0,jump:0,grounded:true,climb:null,settle:0,low:false,crouch:0,lean:0,vertical:0,offset:0,
+   cd:0,reload:0,hurt:0,safe:cooldown,aim:0,run:0,step:0,pace:.28,speed:0,bob:0,jump:0,grounded:true,climb:null,settle:0,low:false,crouch:0,lean:0,vertical:0,offset:0,
    lift:0,side:0,liftV:0,sideV:0,swap:0,change:null,heat:0,combo:0,last:-50,breath:0,dip:0,land:0,shove:0});
   this.sync()
  }
@@ -53,6 +53,9 @@ export class Mission{
  get view(){let p=this.p;return {yaw:p.yaw+p.side,pitch:clamp(p.pitch+p.lift,-1.46,1.46)}}
  get progress(){return this.order.length}
  get remaining(){return this.foes.reduce((n,e)=>n+(e.dead?0:1),0)}
+ cycle(direction=1){
+  return this.select((this.kind+models.length+direction)%models.length)
+ }
  get rounds(){return this.ammo[this.kind]}
  sync(){
   this.stat=specs(this.gear,this.kind);this.p.charge=this.rounds.count;this.p.reserve=this.rounds.reserve;
@@ -87,7 +90,7 @@ export class Mission{
  select(kind,instant=false){
   const p=this.p;
   if(p.climb||!models[kind]||kind===this.kind||p.swap>0||this.state!=='live')return false;
-  p.reload=0;
+  p.reload=0;p.aim=0;
   if(instant){this.kind=kind;this.sync();this.emit({type:'install',id:-1,slot:-1});return true}
   p.change=kind;p.swap=.436;p.combo=0;this.emit({type:'swap',kind});return true
  }
@@ -132,7 +135,9 @@ export class Mission{
   const p=this.p;if(this.state!=='live'||p.climb||p.reload>0||p.swap||p.charge>=this.stat.cap)return false;
   if(this.rounds.reserve===0){
    if(!p.charge&&p.cd<=0){
-    const other=this.ammo[1-this.kind];if(other.count+other.reserve>0)this.select(1-this.kind);
+    const next=this.ammo.map((_,i)=>(this.kind+1+i)%models.length)
+     .find(i=>this.ammo[i].count+this.ammo[i].reserve>0);
+    if(next!==undefined)this.select(next);
     else {this.rounds.reserve=this.stat.cap;this.sync();this.emit({type:'message',text:'后勤补给已送达'})}
    }else if(p.charge)this.emit({type:'message',text:'备用弹药已用完'});
    return false
@@ -158,6 +163,7 @@ export class Mission{
   let c=cos(p.yaw),s=sin(p.yaw);
   let sx=(c*mx-s*mz)*speed,sz=(-s*mx-c*mz)*speed;
   p.vx=damp(p.vx,sx,p.grounded?18:7.7,dt);p.vz=damp(p.vz,sz,p.grounded?18:7.7,dt);
+  const oldX=p.x,oldZ=p.z;
   for(let a of ['x','z']){
    let x=p.x+(a==='x'?p.vx*dt:0),z=p.z+(a==='z'?p.vz*dt:0);
    if(!solidAt(x,p.y,z,.319)){
@@ -167,16 +173,24 @@ export class Mission{
    }else if(a==='x')p.vx=0;else p.vz=0
   }
   const floor=supportAt(p.x,p.y,p.z);
-  if(p.grounded&&p.y>floor+.04)p.grounded=false;
+  if(p.grounded&&p.y>floor+.06)p.grounded=false;
   if(!p.grounded){
    p.vy-=18.45*dt;
    if(p.vy>0){let cap=ceiling(p);if(p.y+p.vy*dt>cap){p.y=cap;p.vy=0}}
    p.y+=p.vy*dt;
-   if(p.y<=floor){if(p.vy<-3.2){p.land=.19;this.emit({type:'land'})}p.grounded=true;p.vy=0;p.y=floor}
+   if(p.y<=floor){if(p.vy<-3.2){p.land=.19;p.pace=0;this.emit({type:'land',ground:surfaceAt({...p,y:floor})})}p.grounded=true;p.vy=0;p.y=floor}
   }else p.y=floor;
-  p.speed=hypot(p.vx,p.vz);
-  let prev=p.step;p.step+=p.speed*dt*(sprint?1.81:2.114);
-  if(p.grounded&&Math.floor(prev/PI)!==Math.floor(p.step/PI))this.emit({type:'step',ground:p.y>0||onPier(p.x,p.z)?'wood':'mud',quiet:p.low});
+  const travel=hypot(p.x-oldX,p.z-oldZ);
+  p.speed=dt>0?travel/dt:0;
+  if(p.grounded&&p.speed>.16){
+   const stride=mix(p.low?.94:1.52,1.93,p.run);
+   p.step+=PI*travel/stride;
+   p.pace+=travel/stride;
+   if(p.pace>=1){
+    p.pace-=1;
+    this.emit({type:'step',ground:surfaceAt(p),speed:p.speed,run:p.run,quiet:p.low})
+   }
+  }else if(!p.grounded||p.speed<.07)p.pace=.28;
   p.bob=damp(p.bob,p.grounded?min(1,p.speed/4.21):0,14,dt);
   p.dip=sin(clamp(p.land/.19)*PI);
   p.eye=p.y+1.633-.695*p.crouch-.046*p.dip+(.019+.012*p.run)*cos(p.step*2)*p.bob*(1-.77*p.aim)*this.stat.steady;
@@ -224,7 +238,7 @@ export class Mission{
   const dir=this.rng()-.5;
   p.liftV+=.72*amplitude*(1.05+.25*p.heat);p.sideV+=dir*.412*amplitude;
   p.lift+=.00279*amplitude;p.side+=.0018*dir;
-  this.emit({type:'shot',...ray,kind:this.kind,first,dirRoll:dir,amp:amplitude,low:p.charge<=5,landed:!!ray.target});
+  this.emit({type:'shot',...ray,kind:this.kind,first,dirRoll:dir,amp:amplitude,low:p.charge<=(st.scope?1:5),landed:!!ray.target});
   if(!ray.target)return;
   const e=ray.target;
   this.score.hits++;if(ray.critical)this.score.critical++;

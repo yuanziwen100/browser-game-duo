@@ -67,6 +67,50 @@ export function library(ctx){
   })
  }
  const burst=[0,1].map(k=>Array.from({length:3},(_,i)=>report(k*4+i,!!k)));
+ burst.push(Array.from({length:3},(_,i)=>bake(14609+i,1.48,({rnd,band,thump})=>{
+  band(0,3.32,.004,1900,14800);band(.001,2.73,.023,335,6440);
+  band(.003,3.6,.059,122,1110);thump(.001,1.32,64,192,.04);thump(.006,.714,43,87,.078);
+  for(let side of [-1,1]){
+   band(.083+rnd()*.027,.81,.19,116,1390,side*.76,.013);
+   band(.143+rnd()*.035,.57,.247,62,481,side*.6,.02)
+  }
+  for(let t of [.375,.508]){band(t,1.61,.008,437,5771,.18);band(t+.018,1,.011,260,1440,.23)}
+ })));
+ // Pre-render slight changes in heel weight, toe timing and surface response.
+ const steps={};
+ for(const [index,mat] of ['mud','wood','metal','stone','cloth'].entries()){
+  steps[mat]=Array.from({length:5},(_,j)=>bake(35801+index*71+j,.44,({band,thump,rnd})=>{
+   const q=.88+.24*rnd(),toe=.056+.039*rnd(),pan=(rnd()-.5)*.211;
+   band(0,1.23,.037,56,511,pan,.006);thump(.002,.266,69*q,43,.029);
+   band(.006,.47,.025,323,1852,pan,.003);
+   band(toe,.72,.044,92,763,-pan,.008);
+   band(toe+.018,.139,.05,1380,4430,pan,.014);
+   if(mat==='mud'){
+    band(.009,.41,.029,452,2544,0,.009);
+    band(toe,.74,.046,240,1677,0,.014);
+    band(toe+.026,.32,.059,634,3420,-pan,.024);
+    for(let k=0;k<14;k++){
+     const t=.018+rnd()*.149;
+     band(t,.15+.23*rnd(),.002+.006*rnd(),1470,5630,rnd()-.5);
+     if(k<5)thump(t,.047,393+rnd()*641,-162,.006,rnd()-.5)
+    }
+   }else if(mat==='wood'){
+    thump(.003,.29,134*q,46,.043);thump(.009,.102,246*q,28,.058);
+    band(.003,1.47,.013,172,1430);band(toe,.52,.023,310,2400);
+    band(toe+.021,.27,.025,703,1654,pan,.011)
+   }else if(mat==='metal'){
+    band(.001,.947,.009,1124,5770);band(.024,.8,.041,280,1275);
+    for(let [hz,g] of [[157,.25],[298,.097],[577,.052],[1132,.029]]){
+     thump(.002,g,hz*q,6,.084);thump(toe,g*.35,hz*q,-4,.048)
+    }
+   }else if(mat==='stone'){
+    band(.001,1.06,.011,506,4415);band(toe,.49,.019,790,3302);
+    for(let i=0;i<6;i++)band(rnd()*.064,.23,.005,1702,6000,rnd()-.5)
+   }else{
+    band(.017,.592,.061,123,730,0,.022);band(toe,.51,.061,166,907,0,.024)
+   }
+  },.83))
+ }
  const far=bake(392,.82,({thump,band})=>{
   band(0,3.1,.008,1050,8300);band(.001,2.16,.021,340,2711);
   band(.005,3.27,.063,133,776);thump(.002,.71,103,186,.023);
@@ -90,5 +134,5 @@ export function library(ctx){
   thump(.001,.382,231,97,.016);thump(.002,.153,1647,21,.021);
   band(.011,.921,.0062,1604,9279);band(.018,1.39,.012,181,1372);band(.015,.571,.037,1444,6004)
  });
- return {burst,far,snap,knock,clack}
+ return {steps,burst,far,snap,knock,clack}
 }

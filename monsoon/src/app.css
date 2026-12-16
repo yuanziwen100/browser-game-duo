@@ -422,3 +422,9 @@ h2{display:flex;align-items:center;gap:.5em;letter-spacing:.08em;font-size:max(2
  .fileList p{margin-bottom:.89em}
  .lookHint,.lookTools{font-size:11px}
 }
+
+@media (max-width:570px) {
+ #armList {max-width:92vw;left:4vw}
+ #armList button {flex:auto;padding:.66em clamp(6px,2vw,12px);gap:.46em;letter-spacing:.04em}
+}
+@media (max-width:365px) {#armList button b{display:none}}

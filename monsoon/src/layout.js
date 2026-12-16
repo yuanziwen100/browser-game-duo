@@ -1,3 +1,4 @@
+import {makeRoofs} from './roofs.js';
 import {v3,dist,clamp,random} from './math.js';
 export {clamp,random};
 export const SPAWN={x:0,z:26.4}, gate={x:0,z:33.6,name:'撤离艇'};
@@ -5,7 +6,8 @@ export const bounds={west:-24.2,east:42.6,far:-43.825,near:28.5};
 export const stations=[{id:0,code:'A',x:-17.9,z:-8.55,name:'河岸木屋',file:'转运账本',reward:'取得医疗补给，恢复速度提升'},{id:1,code:'B',x:28.45,z:-33.88,name:'北侧仓库',file:'货运清单',reward:'取得补给包，补满备用弹药'}];
 export const models=[
  {name:'灰鹭',code:'K4',label:'均衡',blurb:'平稳回正，适合连续交战。',power:47,rate:9.8,cap:30,refill:1.52,kick:1,spare:150,handling:1},
- {name:'雨燕',code:'V9',label:'轻快',blurb:'举起更快，连发节奏更紧。',power:39,rate:12.2,cap:32,refill:1.26,kick:.87,spare:160,handling:1.22}
+ {name:'雨燕',code:'V9',label:'轻快',blurb:'举起更快，连发节奏更紧。',power:39,rate:12.2,cap:32,refill:1.26,kick:.87,spare:160,handling:1.22},
+ {name:'岚隼',code:'L3',label:'狙击',blurb:'慢节奏，远景放大。',power:152,rate:1.16,cap:6,refill:2.09,kick:1.62,spare:36,handling:.79,scope:true}
 ];
 export const slots=['瞄具','握持','供弹'];
 export const mods=[
@@ -18,8 +20,9 @@ export const mods=[
 ].map((m,id)=>({...m,id,area:['登陆点','北岸泵站','帐篷外','木屋东侧','西街路口','东侧锯木场'][id]}));
 export function specs(gear=[-1,-1,-1],kind=0){
  const v=models[kind],has=i=>gear.includes(i);
- return {...v,cap:v.cap+(has(4)?12:0),kick:v.kick*(has(2)?.67:1),steady:has(3)?.5:1,
-  handling:v.handling*(has(1)?1.42:1),fov:has(0)?32:has(1)?50:46,refill:v.refill*(has(5)?.68:has(4)?1.13:1)}
+ const zoom=v.scope?(has(0)?6:4):1;
+ return {...v,zoom,cap:v.cap+(has(4)?12:0),kick:v.kick*(has(2)?.67:1),steady:has(3)?.5:1,
+  handling:v.handling*(has(1)?1.42:1),fov:v.scope?360/Math.PI*Math.atan(Math.tan(Math.PI/6)/zoom):has(0)?32:has(1)?50:46,refill:v.refill*(has(5)?.68:has(4)?1.13:1)}
 }
 export const solids=[];
 function block(kind,x,z,w,d,h,mat='wood',style=0,y=0,extra={}){
@@ -170,13 +173,36 @@ export function inBounds(x,z,r=.36){
 }
 export const onPier=(x,z)=>z>26.77&&Math.abs(x)<2.3||x<-21.82;
 export const ground=()=>0;
+export const roofs=makeRoofs(houses);
+export function surfaceAt(p){
+ const {x,y,z}=p;
+ if(y<.03)return onPier(x,z)?'wood':'mud';
+ for(const a of roofs)if(a.covers(x,z,.079)&&Math.abs(a.height(x,z)-y)<.063)return 'metal';
+ for(const b of solids)if(Math.abs(y-b.top)<.036&&x>b.l-.32&&x<b.r+.32&&z>b.n-.32&&z<b.f+.32)return b.mat;
+ return 'mud'
+}
 export function solidAt(x,y,z,r=.33,height=1.77){
  if(!inBounds(x,z,r))return true;
- for(let b of solids)if(x>b.l-r&&x<b.r+r&&z>b.n-r&&z<b.f+r&&y<b.top-.019&&y+height>b.y+.03)return true;
+ for(let b of solids)if(x>b.l-r&&x<b.r+r&&z>b.n-r&&z<b.f+r&&y<b.top-.019&&y+height>b.y+.03){
+  if(b.sheet&&y>=b.sheet.height(x,z)-.054)continue;
+  return true
+ }
+ if(y+height>2.17)for(const a of roofs){
+  if(!a.covers(x,z))continue;
+  const top=a.height(x,z);
+  if(y<top-.054&&y+height>top-.078)return true
+ }
  return false
 }
 export function supportAt(x,y,z,r=.319){
- let h=0;for(let b of solids)if(b.top<=y+.03&&b.top>h&&x>b.l-r&&x<b.r+r&&z>b.n-r&&z<b.f+r)h=b.top;return h
+ let h=0;
+ for(let b of solids)if(!b.sheet&&b.top<=y+.03&&b.top>h&&x>b.l-r&&x<b.r+r&&z>b.n-r&&z<b.f+r)h=b.top;
+ // The steepest roof rises < 4 cm during one simulation step.
+ if(y>2.12)for(const a of roofs){
+  if(!a.covers(x,z,.072))continue;
+  const top=a.height(x,z);if(top<=y+.054&&top>h)h=top
+ }
+ return h
 }
 export function worldRay(x,y,z,dx,dy,dz,range=110,skip='',impact=null){
  let dist=range,normal=0,surface='air',block=null;
@@ -189,6 +215,11 @@ export function worldRay(x,y,z,dx,dy,dz,range=110,skip='',impact=null){
   const l=(b.y-y)*iy,t=(b.top-y)*iy,Y=Math.min(l,t);
   start=Math.max(start,Y);if(start>Math.min(end,Math.max(l,t)))continue;
   dist=start;block=b;surface=b.mat;normal=X===start?(dx>0?-1:1):Y===start?(dy>0?-2:2):(dz>0?-3:3)
+ }
+ if(y>2.16||y+dy*dist>2.16)for(const a of roofs){
+  if(a.kind===skip)continue;
+  const hit=a.intersection(x,y,z,dx,dy,dz,dist);
+  if(hit<dist){dist=hit;normal=dy<=0?2:-2;surface=a.mat;block=a}
  }
  if(dy<-.00001&&-y/dy<dist){
   dist=-y/dy;normal=2;block=null;let px=x+dx*dist,pz=z+dz*dist;

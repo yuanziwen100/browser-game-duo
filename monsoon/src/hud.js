@@ -67,6 +67,11 @@ export function hud(canvas,settings){
  function icon(x,y,w,kind){
   c.save();c.translate(x,y);c.scale(-w/100,w/100);
   const paint=(X,Y,W,H)=>rect(X,Y,W,H,white);
+  if(kind===2){
+   paint(-5,-4,28,9);paint(20,-7,51,11);paint(69,-4,35,4);paint(98,-6,10,8);
+   paint(22,-17,37,6);paint(53,-19,12,10);paint(30,-11,17,4);
+   paint(46,3,10,8);paint(26,3,7,11);c.restore();return
+  }
   start();for(let [a,b] of [[0,-4],[16,-4],[24,-7],[45,-7],[51,-10],[53,-6],[78,-6],[78,-11],[82,-6],[85,-6],[85,1],[59,1],[55,6],[48,6],[38,4],[32,3],[27,2],[10,6],[0,9]])c.lineTo(a,b);fill(white);
   paint(81,-4,17,3);paint(94,-5,5,5);paint(33,-14,10,8);paint(29,-9,17,3);
   c.save();c.translate(31,1);c.rotate(.284);paint(-2,0,7,14);c.restore();
@@ -78,11 +83,36 @@ export function hud(canvas,settings){
   if(key)badge(key,C-w*.5+12*U,y,true);
   text(s,C+(key?17*U:0),y+.3*U,15.5,tone,625,'center')
  }
+ // Animated, resolution-independent overlay. The scene itself is rendered at the new FOV.
+ function scope(g,A){
+  if(A<.48)return;
+  const k=step(.48,.69,A),r=min(W,H)*(.438+.036*step(.69,1,A)),color=['#ffc267','#c0ff83','#ffb042'][g.gear[0]+1];
+  c.save();plain();c.globalAlpha=k;
+  const glass=c.createRadialGradient(C,D,r*.57,C,D,r*1.04);
+  for(const [pos,col] of [[0,'#16312b00'],[.66,'#10180922'],[.86,'#06151191'],[.92,'#07100ee9'],[.96,'#20271e'],[1,'#040605']])glass.addColorStop(pos,col);
+  rect(0,0,W,H,glass);
+  start();c.arc(C,D,r*.979,0,2*PI);stroke('#9baca356',1.4);
+  start();c.arc(C,D,r*.997,PI,1.58*PI);stroke('#e3edc85a',1.1);
+  for(let i=0;i<4;i++){
+   const a=i*PI/2,X=cos(a),Y=sin(a);
+   const bar=(lo,hi,w,ink)=>line(C+X*lo,D+Y*lo,C+X*hi,D+Y*hi,ink,w);
+   bar(r*.51,r*.94,3.9,'#10120ff5');bar(6*U,r*.62,1.1,'#0b0e0b');
+   bar(r*.51,r*.58,1.25,color);bar(6*U,13*U,1.45,color);
+   for(let j=1;j<=7;j++){
+    const m=j*r*.061,x=C+X*m,y=D+Y*m,d=(j%2?2:4)*U;
+    line(x-Y*d,y+X*d,x+Y*d,y-X*d,'#090e0a',1.1)
+   }
+  }
+  start();c.arc(C,D,max(2.2,2.65*U),0,2*PI);fill(color);stroke('#241803',1.05);
+  shade();text('L3    /    '+g.stat.zoom+'×',C+r*.28,D+r*.645,12.6,color,660,'center','monospace');
+  c.restore()
+ }
  function draw(g,stage,dt,ctrl){
   const p=g.p,A=fade(p.aim),mobile=ctrl.touch;
   c.clearRect(0,0,W,H);c.save();shade();
   const X=max(W*.019,20*U),Y=H*.047+5*U;
   const near=g.nearby();
+  if(g.stat.scope)scope(g,A);
   c.globalAlpha=1-.21*A;
   rect(X,Y-10*U,5*U,21*U,lime);
   let task=['夺取情报','击败洛昆','返回码头'][g.phase];
@@ -107,6 +137,7 @@ export function hud(canvas,settings){
     y=clamp(y,74*U,H*.68);
     if(!tracked&&Math.hypot(C-x,D-y)<76*U)y=min(y,D-78*U);
    }
+   if(g.stat.scope&&A>.58&&!behind&&Math.hypot(x-C,y-D)<min(W,H)*.42){c.restore();return}
    if(A>.58&&abs(x-C)<.12*W&&abs(y-D)<.24*H){c.restore();return}
    if(W<H&&y<H*.154)y=H*.163;
    let k=(tracked?15:14)*U;
@@ -145,10 +176,10 @@ export function hud(canvas,settings){
   if(p.low||abs(p.lean)>.3)text((p.low?'蹲下　':'')+(abs(p.lean)>.3?p.lean<0?'向左探身':'向右探身':''),hpX,hz-24*U,13,'#dfebbe');
   let ammoX=W-X-57*U;
   icon(ammoX-68*U,hz-5*U,83*U,g.kind);
-  let warn=p.charge<=7;
+  let warn=p.charge<=(g.stat.scope?1:7);
   text(String(p.charge).padStart(2,'0'),ammoX-13*U,hz-3.97*U,31+mag*14,warn?'#ff994a':white,740,'right','Arial,sans-serif');
   text('/ '+p.reserve,ammoX-5*U,hz-1.84*U,19,'#eff0e9',540,'left','Arial,sans-serif');
-  if(p.swap>0||p.reload>0||g.time<1.76)text(g.stat.code+'   '+g.stat.name,W-X,hz-35*U,12.6,white,600,'right');
+  if(g.stat.scope||p.swap>0||p.reload>0||g.time<1.76)text(g.stat.code+'   '+g.stat.name,W-X,hz-35*U,12.6,white,600,'right');
   // The animated reticle stays tied to the centre of the camera.
   plain();
   if(!p.climb&&A<.994&&p.run<.7&&p.reload<=0&&!p.swap){
@@ -195,7 +226,7 @@ export function hud(canvas,settings){
    start();c.arc(C,D,21*U,-PI/2,PI*1.5);stroke('#151a12bf',3.43);
    start();c.arc(C,D,21*U,-PI/2,2*PI*f-PI/2);stroke(lime,2.76);
    shade();text('换弹',C,D+43*U,14,white,520,'center')
-  }else if(!p.climb&&p.charge<=7&&A<.31&&!p.swap&&!mobile)prompt('换弹','R',D+101*U,'#ffdb94');
+  }else if(!p.climb&&warn&&A<.31&&!p.swap&&!mobile)prompt('换弹','R',D+101*U,'#ffdb94');
   if(near&&A<.28&&p.run<.45&&g.combat<2.1&&!p.reload){
    let what=near.kind==='loot'?'拾取  '+near.o.name:near.kind==='station'?'取得  '+near.o.file:'登艇撤离';
    prompt(what,mobile?null:'F',H*.761,white)

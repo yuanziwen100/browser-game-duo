@@ -51,8 +51,9 @@ function millDew(o,p,seed,n,range){
  }
 }
 function frame(o,p,style){
- let compact=style===1,body=compact?p.tan:p.steel,dark=compact?p.olive:p.dark;
- let front=compact?.773:.882;
+ const long=style===2;
+ let compact=style===1,body=long?p.olive:compact?p.tan:p.steel,dark=long?p.rubber:compact?p.olive:p.dark;
+ let front=long?1.107:compact?.773:.882;
  // Layered chamfered solid outer shape, chipped paint and recessed black graphic panels.
  cap(o,p.graphite,0,-.089,-.207,.034,.237,12);
  cap(o,p.oxide,0,-.089,-.187,.036,.025,24);
@@ -85,7 +86,7 @@ function frame(o,p,style){
   }
   for(let i=0;i<9;i++)box(o,p.oxide,s*.024,-.161-i*.009,-.256+i*.003,.0025,.0025,.038,.0007).rotation.x=-.075;
  }
- plane(o,mark(compact?'V9  /  SWIFT':'K4  /  HERON','M O N S O O N     •     014'),-.0371,-.14,-.436,.058,.016,0,-P/2);
+ plane(o,mark(long?'L3  /  FALCON':compact?'V9  /  SWIFT':'K4  /  HERON','M O N S O O N     •     014'),-.0371,-.14,-.436,.058,.016,0,-P/2);
  plane(o,mark('M · 04','H R   0 1 4'),-.034,-.1,-.338,.038,.012,0,-P/2);
  let rim=compact?p.graphite:p.steel;
  // Raised bands and paneling.
@@ -155,7 +156,50 @@ function frame(o,p,style){
  for(let i=0;i<7;i++)cap(o,p.shiny,-.016+i*.005,-.027,-.259,.0098,.0012,14,'X');
  millDew(o,p,701,124,(r,i)=>i%3===0?[-.034,-.058-.044*r(),-.192-.268*r(),0]:i%3===1?[(r()-.5)*.065,-.048,-.18-.017*r(),1]:[-.022,-.047,-.214-.31*r(),0]);
  millDew(o,p,1131,143,(r,i)=>i%3===0?[-.034,-.057-.044*r(),-.199-.268*r(),0]:i%3===1?[(r()-.5)*.066,-.050,-.05-.065*r(),1]:[-.036,-.1-.036*r(),-.24-.161*r(),0]);
- remapUV(o,.226);batch(o);return front+.102
+ remapUV(o,.226);if(long)falcon(o,p);batch(o);return front+.102
+}
+// L3 has a separate illustrated glass insert. The reticle is rendered by the HUD.
+function falcon(o,p){
+ const hood=group(o,0,.017,-.399);
+ const brass=steel(0xb48745,.32,.57),jade=steel(0x344840,.37,.36);
+ cap(hood,jade,0,0,0,.036,.338,32);
+ for(let s of [-1,1]){
+  cap(hood,p.oxide,0,0,.146*s,.048,.095,40);
+  cap(hood,jade,0,0,.176*s,.051,.052,40);
+  cap(hood,brass,0,0,.188*s,.0516,.0032,40);
+  cap(hood,p.rubber,0,0,.21*s,.052,.024,48);
+  for(let j=0;j<7;j++)cap(hood,p.dark,0,0,s*(.126+.006*j),.049,.0035,40);
+  box(hood,p.shiny,0,-.039,.079*s,.054,.044,.039,.003);
+  cap(hood,p.dark,0,0,.079*s,.04,.031,32);
+  box(hood,p.olive,0,-.051,.079*s,.071,.019,.048,.003);
+  for(let i=0;i<24;i++){
+   let a=i*TAU/24;
+   box(hood,i%6===0?brass:p.graphite,.051*sin(a),.051*cos(a),s*.207,.0026,.004,.011).rotation.z=-a
+  }
+  cap(hood,p.hollow,0,0,s*.222,.043,.002,48);
+  ring(hood,p.shiny,0,0,s*.223,.044,.0014,0,TAU,48,6)
+ }
+ cap(hood,p.oxide,0,.035,0,.028,.036,24,'Y');
+ cap(hood,p.dark,0,.053,0,.031,.022,32,'Y');
+ cap(hood,brass,0,.046,0,.0312,.002,32,'Y');
+ for(let j=0;j<18;j++){
+  let a=TAU*j/18;box(hood,j%3===0?p.nickel:p.oxide,.031*sin(a),.056,.031*cos(a),.0023,.009,.003).rotation.y=a
+ }
+ const disc=decal(256,256,c=>{
+  const grad=c.createLinearGradient(40,10,180,240);
+  for(const [x,k] of [[0,'#0e1722'],[.26,'#347275'],[.41,'#243f46'],[.66,'#061118'],[.91,'#24363e'],[1,'#4d3128']])grad.addColorStop(x,k);
+  c.beginPath();c.arc(128,128,127,0,TAU);c.clip();c.fillStyle=grad;c.fillRect(0,0,256,256);
+  c.fillStyle='#bbffed2c';c.beginPath();c.ellipse(81,44,93,18,-.42,0,TAU);c.fill();
+  c.strokeStyle='#e3c98f66';c.lineWidth=3;c.beginPath();c.arc(128,128,119,1.2,2.4);c.stroke();
+  c.fillStyle='#ffffff38';for(let i=0;i<18;i++)c.fillRect(15+i*13,68+13*sin(i*.7),1.2,1.2)
+ });
+ plane(hood,disc,0,0,.224,.085,.085);
+ plane(o,mark('L3    /    FALCON','M O N S O O N   •   03','#e3c375'),-.037,-.07,-.354,.104,.023,0,-P/2);
+ for(let s of [-1,1]){
+  box(o,jade,.034*s,-.077,-.804,.012,.048,.448,.004);
+  for(let i=0;i<6;i++)box(o,p.rubber,.041*s,-.077,-.724-i*.047,.003,.025,.036,.001);
+  for(let i=0;i<3;i++)box(o,brass,.041*s,-.077,-1.012+i*.011,.002,.04,.005).rotation.x=.19;
+ }
 }
 function optic(root,p,opt){
  const a=group(root,0,0,-.383),round=opt===1,closed=opt===2;
@@ -320,7 +364,7 @@ export function held(m){
  rim.position.set(3,4,-4);fill.position.set(-3,2,.84);scene.add(rim,fill,hemi);
  const sideLight=new T.DirectionalLight(0xffc58e,.76);sideLight.position.set(-5,.3,-3);scene.add(sideLight);
  const shine=new T.PointLight(0xffab53,0,1.16,1.8);rig.add(shine);
- const kinds=[0,1].map(i=>{
+ const kinds=[0,1,2].map(i=>{
   let o=group(rig),tip=frame(o,p,i);return {o,tip}
  });
  const optics=[0,1,2].map(i=>optic(rig,p,i)),extras=[2,3,4,5].map(i=>accent(rig,p,i));
@@ -365,10 +409,10 @@ export function held(m){
    }
   }
   const v=gear[0]<0?0:gear[0]+1,h=1-a;
-  kinds.forEach(({o},i)=>o.visible=i===kind);optics.forEach((o,i)=>o.visible=i===v);extras.forEach((o,i)=>o.visible=gear.includes(i+2));
+  kinds.forEach(({o},i)=>o.visible=i===kind);optics.forEach((o,i)=>o.visible=kind!==2&&i===v);extras.forEach((o,i)=>o.visible=gear.includes(i+2));
   const long=kinds[kind].tip;
   left.visible=right.visible=!bench;blast.visible=light.visible=flare.visible=!bench&&flame>.01;
-  dot.visible=led.visible=!bench&&run<.1&&!swap&&reload<.01;ret.visible=led.visible&&v>0;
+  dot.visible=led.visible=kind!==2&&!bench&&run<.1&&!swap&&reload<.01;ret.visible=led.visible&&v>0;
   dot.material.color.set(colors[v]);led.material.color.set(colors[v]).multiplyScalar(18);
   circle.material.color.set(colors[v]).multiplyScalar(2.3);
   shine.intensity=bench?0:flame*.49;
@@ -378,8 +422,8 @@ export function held(m){
   sideLight.intensity=bench?2.25:.73;sideLight.position.set(bench?-1:-5,1.3,bench?4:-3);
   prop.scale.setScalar(1);rig.position.set(0,0,0);
   if(bench){
-   rig.position.set(0,.113,.414);let k=min(1.03,aspect*(aspect>1.08?.564:.75))*zoom;
-   prop.scale.setScalar(k);prop.position.set(aspect>1.08?-.11*aspect:0,aspect>1.08?.038:.259,-1.065);
+   rig.position.set(0,.113,kind===2?.527:.414);let k=min(1.03,aspect*(aspect>1.08?.564:.75))*zoom;
+   prop.scale.setScalar(kind===2?k*.815:k);prop.position.set(aspect>1.08?-.11*aspect:0,aspect>1.08?.038:.259,-1.065);
    prop.rotation.set(tip,1.23+spin,.066,'ZXY');return
   }
   let til=step(0,.22,reload)*(1-step(.64,1,reload)),reach=step(.03,.21,reload)*(1-step(.57,.82,reload)),clack=Math.exp(-Math.pow((reload-.72)/.05,2));
@@ -388,8 +432,8 @@ export function held(m){
   const breadth=min(1,aspect/1.56),shift=sin(t*1.69)*.0009;
   prop.position.set(
    (.207*breadth+shift+.0049*sin(stride)*bb-.005*lean+sx*.054)*h+.013*roll+.0011*sx-.038*til-.025*run+.021*runBob+.029*swap,
-   (-.067+sin(t*1.77)*.00165-yWave*.0028+sy*.02)*h-.042*til-.041*run-run*yWave*.009-.12*swap-.23*rise-.008*fall-.018*dip-.015*kick-.019*clack,
-   -.065+.029*a-.021*run-.019*til+.056*punch-.056*rise+.04*swap-.018*clack
+   ((kind===2?-.106:-.067)+sin(t*1.77)*.00165-yWave*.0028+sy*.02)*h-.042*til-.041*run-run*yWave*.009-.12*swap-.23*rise-.008*fall-.018*dip-.015*kick-.019*clack,
+   -.065-(kind===2?.052:0)*h+.029*a-.021*run-.019*til+.056*punch-.056*rise+.04*swap-.018*clack
   );
   prop.rotation.set(
    (.061+.003*cos(stride*2)*bb+sy*.071)*h+.062*kick-.022*fall-.012*dip+.263*til-.045*run-.62*swap-.64*rise,

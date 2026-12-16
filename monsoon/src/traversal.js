@@ -1,4 +1,4 @@
-import {solids,solidAt,supportAt,ladders} from './layout.js';
+import {solids,solidAt,supportAt,ladders,surfaceAt,roofs} from './layout.js';
 import {clamp,mix,step,planar} from './math.js';
 const {abs,sin,cos,max,min,PI,hypot}=Math;
 const radius=.319;
@@ -20,16 +20,28 @@ export function leanLimit(p,value){
 export function ceiling(p){
  let y=1e3;
  for(const b of solids)if(b.y>p.y+1.74&&b.y<y&&p.x>b.l-radius&&p.x<b.r+radius&&p.z>b.n-radius&&p.z<b.f+radius)y=b.y;
+ for(const a of roofs)if(a.covers(p.x,p.z)){
+  const underside=a.height(p.x,p.z)-.088;
+  if(underside>=p.y+1.74)y=min(y,underside)
+ }
  return y-1.77
 }
 const allowed=new Set(['crate','bags','barrier','deck','logs']);
 // x,z on the outer edge of the ledge. nx,nz is the horizontal outward normal.
 function make(p,b,x,z,nx,nz,kind,foes){
- const ladder=kind==='ladder',vault=kind==='vault',top=b.top;
+ const ladder=kind==='ladder',vault=kind==='vault';
+ const edge=!!b.height;
+ let top=edge?b.height(x,z):b.top;
  const depth=nx?b.w:b.d,approach=ladder?.628:.385;
  let finish=vault?depth+.513:min(depth/2,.688);
  const from={x:p.x,y:p.y,z:p.z};
  let to={x:x-nx*finish,z:z-nz*finish,y:top};
+ if(edge){
+  to.y=b.height(to.x,to.z);
+  top=max(top,to.y);
+  if(top-p.y>2.84||to.y-p.y<.085)return null;
+  if(Math.abs(supportAt(to.x,to.y,to.z)-to.y)>.008)return null
+ }
  if(vault){
   to.y=supportAt(to.x,top,to.z);
   if(to.y>=top-.14||to.y<from.y-1.14)return null
@@ -38,7 +50,7 @@ function make(p,b,x,z,nx,nz,kind,foes){
  if(to.y<1.26&&foes.some(e=>!e.dead&&planar(e,to)<.55))return null;
  const height=top-p.y;
  const duration=ladder?1.01+height*.249:vault?.664+.074*depth:.486+.149*height;
- const label=ladder?'攀爬梯子':vault?'翻越':b.kind==='deck'?'登上栈道':b.kind==='crate'?'攀上货箱':'攀上掩体';
+ const label=edge?(b.kind==='awning'?'攀上屋檐':'登上屋顶'):ladder?'攀爬梯子':vault?'翻越':b.kind==='deck'?'登上栈道':b.kind==='crate'?'攀上货箱':'攀上掩体';
  const c={from,to,top,material:b.kind,x,z,nx,nz,approach,depth,kind,label,short:ladder?'爬梯':vault?'翻越':'攀爬',duration,elapsed:0,t:0,weight:0,grip:0,step:-1};
  // Validate the entire swept capsule, including the space above the top.
  for(let k=1;k<=28;k++){const q=position(c,k/28);if(solidAt(q.x,q.y,q.z,radius))return null}
@@ -82,6 +94,19 @@ export function ledge(p,foes=[]){
   else x=clamp(x,b.l+min(.334,b.w*.5),b.r-min(.334,b.w*.5));
   near.push({b,x,z,nx,nz,k})
  }
+ for(const b of roofs){
+  if(!b.covers(p.x,p.z,1.68)||b.covers(p.x,p.z))continue;
+  const tx=abs(dx)>.001?((dx>0?b.l:b.r)-p.x)/dx:-Infinity;
+  const tz=abs(dz)>.001?((dz>0?b.n:b.f)-p.z)/dz:-Infinity;
+  const k=max(tx,tz);if(k<.245||k>1.55)continue;
+  const x=p.x+k*dx,z=p.z+k*dz;
+  if(!b.covers(x,z,.001))continue;
+  const nx=tx>tz?-Math.sign(dx):0,nz=tz>=tx?-Math.sign(dz):0;
+  if(dx*nx+dz*nz>-.5)continue;
+  const edge=b.height(x,z);
+  if(edge>p.y+2.68||edge<p.y+.07)continue;
+  near.push({b,x,z,nx,nz,k})
+ }
  near.sort((a,b)=>a.k-b.k);
  for(let {b,x,z,nx,nz} of near){
   if(['bags','barrier','logs'].includes(b.kind)&&(nx?b.w:b.d)<1.55&&b.top-p.y<1.19){
@@ -122,6 +147,6 @@ export function climbFrame(p,dt,emit){
  }
  if(t>=1){
   Object.assign(p,{climb:null,x:c.to.x,y:c.to.y,z:c.to.z,eye:c.to.y+1.633,grounded:true,land:vault?.17:.116,settle:.093,dip:0});
-  emit({type:'land'})
+  p.pace=0;emit({type:'land',ground:surfaceAt(p)})
  }
 }

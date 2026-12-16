@@ -1,3 +1,4 @@
+import {roofSide,roofOverhang,canopy as eaveSpec} from './roofs.js';
 import {T,V,P,TAU,mesh,group,box,rod,tube,steel,tile,batch,shade,plane,plate,ink,halo,glow,egg,paint,decal,form,ring} from './kit.js';
 import {clamp,random,mix,step} from './math.js';
 import {district} from './district.js';
@@ -71,11 +72,11 @@ function buildHouse(p,m,b,r){
  box(a,m.post,0,h-.11,0,w+.34,.198,d+.31);
  let roof=(s===4?m.corr[0]:m.corr[(b.idx+2)%4]),ro=group(a,0,h,0);
  ro.rotation.y=q*P/2;
- const U=q?d:w,D=q?w:d,ex=.75,L=hypot(rise,D/2);
+ const U=q?d:w,D=q?w:d,ex=roofOverhang,L=hypot(rise,D/2);
  for(let j of [-1,1]){
   let R=group(ro,0,rise*.5,j*D*.25);
   R.rotation.x=j*Math.atan2(rise,D/2);
-  box(R,roof,0,.03,j*ex*.47,U+1.64,.092,L+ex);
+  box(R,roof,0,.03,j*ex*.47,U+2*roofSide,.092,L+ex);
   box(R,m.beam,0,-.046,j*(L*.5+ex-.18),U+1.67,.145,.128);
   for(let i=0;i<=floor((U+1)*1.52);i++){
    let x=-(U/2+.62)+i*.66;
@@ -135,7 +136,8 @@ function buildHouse(p,m,b,r){
     rod(fr,m.beam,[px,upper-.66,1.2],[px,upper,0],.069,5);
     rod(fr,m.beam,[px,h-.65,1.2],[px,h,.22],.069,5);
    }
-   let aw=box(fr,m.corr[1],0,h-.05,.935,W+.61,.094,1.93);aw.rotation.x=.193;
+   const ac=eaveSpec(true,h);
+   box(fr,m.corr[1],0,ac.y,ac.z,W+ac.extra,ac.thickness,ac.depth).rotation.x=ac.angle;
    bulb(fr,m,W*.22,upper+1.913,.79,.94);
    let fabric=group(fr,-W*.19,upper+.24,1.354);fabric.rotation.z=-.048;
    box(fabric,m.redcloth,0,0,0,1.28,1.62,.038);
@@ -145,7 +147,8 @@ function buildHouse(p,m,b,r){
   if(main||i===0&&!q){
    const yy=levels===2?upper-.24:2.35,awning=!balcony;
    if(awning){
-    let R=box(fr,m.corr[(b.idx+1)%4],0,yy+.21,.934,W+.36,.081,2.02);R.rotation.x=.156;
+    const ac=eaveSpec(false,h);
+    box(fr,m.corr[(b.idx+1)%4],0,ac.y,ac.z,W+ac.extra,ac.thickness,ac.depth).rotation.x=ac.angle;
     box(fr,m.beam,0,yy+.041,1.86,W+.58,.115,.161);
     for(let j of [-1,1]){
      box(fr,m.post,(W*.5-.118)*j,yy*.5,1.81,.113,yy,.118);

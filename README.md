@@ -20,6 +20,8 @@
 
 **[在线试玩](https://yuanziwen100.github.io/browser-game-duo/monsoon/) · [下载单文件版](https://github.com/yuanziwen100/browser-game-duo/releases/latest/download/monsoon.html) · [观看 31 秒实机演示](https://github.com/yuanziwen100/browser-game-duo/releases/download/v1.2.0/monsoon-field.mp4) · [下载 Blender 人物工程](https://github.com/yuanziwen100/browser-game-duo/releases/download/v1.2.0/monsoon-characters.blend)**
 
+网页版 1.3 加入「岚隼」狙击枪和屋檐攀爬。按 **3** 切换到岚隼，靠近低屋檐按 **空格** 攀上去。脚步声会随步速和地面材质变化。
+
 在河岸木屋与北侧仓库各取一份转运记录，次序由你决定。完成任务后，回到南侧码头撤离。点主菜单的「人物」，拖动旋转四名角色，切到「灰模」可以去掉颜色看五官和衣装的立体结构。
 
 - 按住 **Q / E** 左右探头，靠近沙袋、箱子或黄色梯子按 **空格** 翻越或攀爬。

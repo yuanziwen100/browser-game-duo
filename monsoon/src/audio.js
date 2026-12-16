@@ -185,15 +185,15 @@ export function soundscape(options){
     note(421+amount*31,232,.198,.036,'sine',0,.004,.26,k);break
    }
    case 'jump':rush(2731,497,.322,.172);break;
-   case 'step':{
-    const factor=amount.quiet?.53:1;
-    let p=sin(seq++*PI+1.571)*.184;
-    sample(f.knock,.091*factor,p,0,.718*jitter);
-    if(amount.wood){note(178,94,.233,.062*factor,'triangle',0,.002,.43,p);rush(734,101,.224,.142*factor,0,1.38,p)}
-    else{rush(1321,366,.253,.147*factor,0,1.17,p);rush(5876,1353,.223,.123*factor,.044,1.04,p)}
-    note(91,42,.135,.073*factor);break
+   case 'step':case 'land':{
+    const land=type==='land',bank=f.steps[amount.ground]||f.steps.mud;
+    const i=seq++,side=(i%2?1:-1)*.155;
+    const force=land?.56:amount.quiet?.098:(amount.ground==='cloth'?.142:.192)+.041*clamp(amount.speed/4.4)+.093*amount.run;
+    const speed=land?.838:amount.quiet?.883:.971+.085*amount.run;
+    sample(bank[(i+Math.floor(i/5)*2)%bank.length],force*(.904+.162*rnd()),land?0:side,0,speed*(.951+rnd()*.095),.037);
+    if(land){sample(bank[(i+2)%bank.length],.244,.14,.059,.919,.049);note(81,45,.208,.078)}
+    break
    }
-   case 'land':rush(724,129,.365,.221);sample(f.knock,.29,-.07,0,.74);note(108,52,.273,.143);break;
    case 'station':sample(f.clack,.37);chord(110,[0,7,14,15],1.7,.062);call(amount===2?5:3+amount,.219);break;
    case 'leader':boom(.52);call(6,.36);chord(73,[0,7,12,16,21],3,.074);break;
    case 'lost':stopCall();boom(.78);note(241,34,1.431,.146,'sine');break;

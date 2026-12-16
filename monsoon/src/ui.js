@@ -9,7 +9,7 @@ export function readValue(k,d){try{return JSON.parse(localStorage.getItem('monso
 export function settingsInitial(){
  let a=readValue('options',{});let touch=matchMedia('(pointer:coarse)').matches;
  return {muted:!!a.muted,radio:a.radio!==false,volume:clamp(+a.volume||a.volume===0?+a.volume:.76),sensitivity:clamp(+a.sensitivity||1,.28,2.2),motion:a.motion!==false,
-  quality:[0,1,2].includes(a.quality)?a.quality:touch?0:1,level:[0,1,2].includes(a.level)?a.level:1,numbers:!!a.numbers,music:a.music!==false,kind:a.kind===1?1:0}
+  quality:[0,1,2].includes(a.quality)?a.quality:touch?0:1,level:[0,1,2].includes(a.level)?a.level:1,numbers:!!a.numbers,music:a.music!==false,kind:Number.isInteger(a.kind)&&models[a.kind]?a.kind:0}
 }
 export function backdrop(){
  const canvas=$('#flurry'),ctx=canvas.getContext('2d'),rnd=random(3333);
@@ -70,7 +70,7 @@ export function workshop(settings){
     b.setAttribute('aria-pressed',i===id);b.querySelector('span').innerHTML=installed?icon('check','applied'):!menu&&!owned[i]?icon('lock'):'';
    });
    $('#moduleName').textContent=mod.name;
-   $('#effectDesc').textContent=mod.text;
+   $('#effectDesc').textContent=kind===2&&id===0?'岚隼的画面放大由 4 倍升至 6 倍，标记变为翠绿。':mod.text;
    const describe=a=>{const x=specs(a,kind);return {...x,steady:1.38-x.kick*.61*x.steady,quick:1.52/x.refill}};
    const target=describe(unloaded?gear:selected()),source=describe(gear);
    $('#bars').innerHTML=[['稳定','steady',1.36],['换弹','quick',1.89],['容量','cap',48]].map(([title,key,limit])=>{
@@ -81,7 +81,7 @@ export function workshop(settings){
    b.innerHTML=(locked?'尚未拾取':showReturn?'继续行动':active?menu?'取消预览':'卸下':menu?'加入预览':'装配')+(!locked&&!menu?'<small>F</small>':'');
    $('#source').textContent=menu||locked?'位置 · '+mod.area:showReturn?(coarse?'已装配':'已装配，按 F 返回'):active?'已装配':'预览中';
    $('#gearList').innerHTML=slots.map((q,i)=>'<span>'+q+'<b>'+(gear[i]<0?'—':mods[gear[i]].name)+'</b></span>').join('');
-   $('#benchStatus').textContent=menu?'已选 '+models[kind].name+' 出发　·　配件需在行动中拾取':'已收集 '+owned.filter(Boolean).length+' / 6'+(coarse?'':'　　 TAB  返回行动');
+   $('#benchStatus').textContent=menu?(models[kind].scope?'已选 岚隼　·　狙击 / 自带 4 倍视野':'已选 '+models[kind].name+' 出发　·　配件需在行动中拾取'):'已收集 '+owned.filter(Boolean).length+' / 6'+(coarse?'':'　　 TAB  返回行动');
  }
  function equip(g){
   if(!menu&&recent===id)return 'back';
@@ -96,12 +96,12 @@ export function workshop(settings){
   return 'equip'
  }
  function switchKind(i){
-  if(i!==0&&i!==1)return;
+  if(!models[i])return;
   if(!menu&&!activeGame.select(i,true)&&activeGame.kind!==i)return;
   kind=i;if(menu){settings.kind=i;storeValue('options',settings)}render()
  }
  function input(key){
-  if(key==='Digit1'||key==='Digit2')switchKind(Number(key.at(-1))-1);
+  if(/^Digit[123]$/.test(key))switchKind(Number(key.at(-1))-1);
   if(key==='ArrowUp'||key==='ArrowDown')choose((slot+(key==='ArrowUp'?2:1))%3);
   if(key==='ArrowLeft'||key==='ArrowRight')choose(slot,id^1)
  }
@@ -142,10 +142,10 @@ export function panel(name,settings,g,fromMenu,coarse){
   title='操作指南';
   const bindings=coarse?[
     ['移动','左侧摇杆'],['转动视角','滑动右侧'],['开火','按住 ◎'],['使用或拾取','互动'],['装配','右上角武器图标'],['左右探头','按住左探 / 右探'],['翻越与攀爬','靠近后按跳跃'],['暂停 / 地图','右上角']
-  ]:[['移动','W A S D'],['转动视角','鼠标 / 方向键'],['开火','左键 / V'],['瞄准','按住右键'],['拾取或互动','F'],['武器库','Tab / B'],['快跑','按住 Shift'],['跳跃 / 攀爬','空格'],['换弹','R'],['切换武器','1 / 2'],['蹲下或站起','C'],['左右探头','按住 Q / E'],['行动地图','M'],['暂停','P / Esc']];
+  ]:[['移动','W A S D'],['转动视角','鼠标 / 方向键'],['开火','左键 / V'],['瞄准','按住右键'],['拾取或互动','F'],['武器库','Tab / B'],['快跑','按住 Shift'],['跳跃 / 攀爬','空格'],['换弹','R'],['切换武器','1 / 2 / 3'],['蹲下或站起','C'],['左右探头','按住 Q / E'],['行动地图','M'],['暂停','P / Esc']];
   html='<p class="panelNote">地方军阀洛昆控制了湄岚河口。夺取赤鹫军的两份转运记录，击败洛昆，回码头撤离。<br>河岸木屋和北侧仓库可按任意顺序前往。</p>'+
     '<div class="guide">'+bindings.map(([a,b])=>'<div><span>'+a+'</span><kbd>'+b+'</kbd></div>').join('')+'</div>'+
-    '<p class="guideNote">靠近配件箱互动即可拾取，装配时行动暂停。地图可以追踪配件。<br>面对沙袋、箱子或黄色梯子，按跳跃键翻越或攀爬。离开战斗后生命会自动恢复。'+(coarse?'':'<br>如果鼠标无法锁定，可拖动转向，左键点按或按住开火，也可用 V 开火。')+'</p>'
+    '<p class="guideNote">靠近配件箱互动即可拾取，装配时行动暂停。地图可以追踪配件。<br>面对低屋檐、沙袋、箱子或黄色梯子，按跳跃键翻越或攀爬。离开战斗后生命会自动恢复。'+(coarse?'':'<br>如果鼠标无法锁定，可拖动转向，左键点按或按住开火，也可用 V 开火。')+'</p>'
  }else if(name==='pause'){
   title='行动暂停';
   html='<p class="panelNote">湄岚河口　 /　'+levels[g.level].name+'　 /　'+clock(g.time)+'</p>'+
