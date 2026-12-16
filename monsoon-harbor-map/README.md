@@ -1,6 +1,6 @@
 # 雨幕行动 · 灰渡港
 
-[三维漫游](https://yuanziwen100.github.io/browser-game-duo/monsoon/harbor/) · [地图安装包](https://github.com/yuanziwen100/browser-game-duo/releases/download/v1.5.0/de_monsoon.zip) · [可编辑地图和材质](https://github.com/yuanziwen100/browser-game-duo/releases/download/v1.5.0/de_monsoon-source.zip)
+[三维漫游](https://yuanziwen100.github.io/browser-game-duo/monsoon/harbor/) · [生成地图安装包与可编辑材质](#从代码重建)
 
 `de_monsoon` 是给已有 CS 1.6 使用的原创双点爆破地图。东岸水塔广场标为金色 A，西岸货场标为青色 B。中门两侧分布着 A 长街、A 短道、B 货廊和 B 侧巷。南北两岸各有 16 个出生位置，地图提供两个原生目标区，回合规则由现有游戏处理。安装请看[安装说明](templates/README.md)。本项目不含商业地图、客户端文件或游戏插件。
 

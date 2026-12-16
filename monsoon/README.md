@@ -1,6 +1,6 @@
 # 雨幕行动 · 灰渡港与湄岚河口
 
-[在线试玩](https://yuanziwen100.github.io/browser-game-duo/monsoon/) · [离线版](https://github.com/yuanziwen100/browser-game-duo/releases/download/v1.5.0/monsoon.html) · [实机演示](https://github.com/yuanziwen100/browser-game-duo/releases/download/v1.5.0/monsoon-field.mp4) · [Blender 人物工程](https://github.com/yuanziwen100/browser-game-duo/releases/download/v1.5.0/monsoon-characters.blend)
+[在线试玩](https://yuanziwen100.github.io/browser-game-duo/monsoon/) · [离线下载入口](https://yuanziwen100.github.io/browser-game-duo/) · [实机演示](https://github.com/yuanziwen100/browser-game-duo/releases/download/v1.4.0/monsoon-field.mp4) · [Blender 人物工程](https://github.com/yuanziwen100/browser-game-duo/releases/download/v1.4.0/monsoon-characters.blend)
 
 [![雨林营地实机画面](preview.jpg)](https://yuanziwen100.github.io/browser-game-duo/monsoon/)
 
@@ -14,9 +14,11 @@
 - 按 **4** 选涟漪手雷，**5** 选回潮短棍，鼠标左键使用。按 **6** 使用恢复包，完成后恢复最多 55 点生命。按 **1 至 3** 切回主装备。背包和按 **Tab** 打开的装配界面各有用途。
 - 「设置」可选标准、加大或系统鼠标指针，以及十字、微点或圆环准星。脚步声会随地面、左右脚和步速变化，也能听见附近玩家的移动。
 
-[三维漫游灰渡港](https://yuanziwen100.github.io/browser-game-duo/monsoon/harbor/) · [给已有 CS 1.6 的地图包](https://github.com/yuanziwen100/browser-game-duo/releases/download/v1.5.0/de_monsoon.zip) · [可编辑地图和材质](https://github.com/yuanziwen100/browser-game-duo/releases/download/v1.5.0/de_monsoon-source.zip) · [制图工程](https://github.com/yuanziwen100/browser-game-duo/tree/main/monsoon-harbor-map)
+[三维漫游灰渡港](https://yuanziwen100.github.io/browser-game-duo/monsoon/harbor/) · [制图工程](https://github.com/yuanziwen100/browser-game-duo/tree/main/monsoon-harbor-map)
 
 ## 客户端更新
+
+公开发行包仍为 1.4。下列操作适用于已取得 1.5 桌面版的玩家。
 
 从 1.4 升级需要先安装或解压一次 1.5 桌面版。Windows 双击安装程序，之后从开始菜单启动。Mac 打开解压后的「雨幕行动.app」。已经打开旧版时，请先正常退出。
 
@@ -26,7 +28,7 @@
 
 ## 1.5 联机行动
 
-[Apple 芯片 Mac](https://github.com/yuanziwen100/browser-game-duo/releases/download/v1.5.0/monsoon-mac-arm64.zip) · [Intel Mac](https://github.com/yuanziwen100/browser-game-duo/releases/download/v1.5.0/monsoon-mac-x64.zip) · [Windows 64 位安装程序](https://github.com/yuanziwen100/browser-game-duo/releases/download/v1.5.0/monsoon-win-x64.exe) · [联机实录](https://github.com/yuanziwen100/browser-game-duo/releases/download/v1.5.0/monsoon-online.mp4)
+[上版联机实录](https://github.com/yuanziwen100/browser-game-duo/releases/download/v1.4.0/monsoon-online.mp4)
 
 每台电脑只需开一份游戏。重复打开桌面版会唤回原来的窗口。选「联机行动」，输入行动代号。**谁创建房间，谁的电脑负责运行这一局**。两端使用同一版游戏。
 
@@ -47,7 +49,7 @@ Mac 包使用本地签名，未经 Apple 公证。Windows 安装程序和免安�
 
 ### 湄岚河口 · 营救地图
 
-[三维漫游](https://yuanziwen100.github.io/browser-game-duo/monsoon/estuary/) 直接展示为 CS 1.6 制作的营救地图。也可下载 [地图](https://github.com/yuanziwen100/browser-game-duo/releases/download/v1.5.0/cs_monsoon.zip)、[可编辑关卡与材质](https://github.com/yuanziwen100/browser-game-duo/releases/download/v1.5.0/cs_monsoon-source.zip) 和 [服务器插件](https://github.com/yuanziwen100/browser-game-duo/releases/download/v1.5.0/monsoon-match-amxx.zip)。安装到已有 CS 环境前，请阅读[地图说明](https://github.com/yuanziwen100/browser-game-duo/tree/main/monsoon-map)。
+[三维漫游](https://yuanziwen100.github.io/browser-game-duo/monsoon/estuary/) 直接展示为 CS 1.6 制作的营救地图。也可下载 [地图](https://github.com/yuanziwen100/browser-game-duo/releases/download/v1.4.0/cs_monsoon.zip)、[可编辑关卡与材质](https://github.com/yuanziwen100/browser-game-duo/releases/download/v1.4.0/cs_monsoon-source.zip) 和 [服务器插件](https://github.com/yuanziwen100/browser-game-duo/releases/download/v1.4.0/monsoon-match-amxx.zip)。安装到已有 CS 环境前，请阅读[地图说明](https://github.com/yuanziwen100/browser-game-duo/tree/main/monsoon-map)。
 
 独立游戏无需安装 CS，使用自己的场景、模型、音效和联机协议。房主端在独立的后台线程里计算玩家位置、任务进度和胜负。浏览器和桌面版的回合规则参考并改写了 [ReGameDLL_CS 的判胜逻辑](https://github.com/rehlds/ReGameDLL_CS/blob/856e0d2361cf1f07bc004ad1c7f9aa3871030d33/regamedll/dlls/multiplay_gamerules.cpp)，另加夺讯、传输倒计时与换边规则。两种游戏环境不能互相加房。相关声明见 [ReGameDLL_CS](REGAMEDLL-LICENSE.txt) 和 [PeerJS 及依赖](PEERJS-LICENSES.txt)。
 

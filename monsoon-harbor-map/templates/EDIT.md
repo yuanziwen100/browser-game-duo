@@ -13,6 +13,6 @@
 HL_BOUNCES=2 bash monsoon-map/tools/vhlt/compile.sh editable/de_monsoon.map final
 ```
 
-生成的 `editable/de_monsoon.bsp` 已内嵌材质。测试时请使用[完整安装包](https://github.com/yuanziwen100/browser-game-duo/releases/download/v1.5.0/de_monsoon.zip)里的天空、总览和雨声资源，并将你的关卡放入单独的测试副本。
+生成的 `editable/de_monsoon.bsp` 已内嵌材质。测试时请使用制图工程生成的完整安装包 `release/de_monsoon.zip`里的天空、总览和雨声资源，并将你的关卡放入单独的测试副本。
 
-若要从布局重建地图、材质、总览和三维漫游，请把本包中的 `monsoon-harbor-map` 与[同版本项目](https://github.com/yuanziwen100/browser-game-duo/tree/v1.5.0)的 `monsoon`、`monsoon-map` 放在同一级，按 `monsoon-harbor-map/README.md` 中的步骤操作。压缩包省略了通用制作工具、独立游戏原画和第三方依赖。
+若要从布局重建地图、材质、总览和三维漫游，请把本包中的 `monsoon-harbor-map` 与[同版本项目](https://github.com/yuanziwen100/browser-game-duo/tree/8489b12835a1d1faed4349fa1f6bbd1a2e1721e3)的 `monsoon`、`monsoon-map` 放在同一级，按 `monsoon-harbor-map/README.md` 中的步骤操作。压缩包省略了通用制作工具、独立游戏原画和第三方依赖。
