@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>逆潮 RIFTLINE · 潮汐港单圈试玩</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--lime:#dafa15;--cyan:#62faff;--u:min(1vw,1.78vh);color-scheme:dark}
+body{background:#080e17;color:white;font:600 max(14px,1.45rem)/1.4 system-ui,"PingFang SC",sans-serif;user-select:none;overflow:hidden;touch-action:none}
+html{font-size:var(--u)}
+body,html,h1,h2,p{margin:0}
+main,section,.fill,#world{position:fixed;inset:0;width:100%;height:100%}
+[hidden]{display:none!important}
+button{font:inherit;cursor:pointer;background:none;border:0;color:inherit;padding:0;transition:color .16s,background-color .16s,transform .14s}
+button:hover{color:var(--lime)}
+button:focus-visible{outline:3px solid white;outline-offset:5px}
+button:active{transform:scale(.97)}
+svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;width:1.35em;height:1.35em;vertical-align:middle}
+#cover{background:linear-gradient(90deg,#05070caf 0%,#03061059 27%,transparent 50%),url(@COVER@) center /cover no-repeat}
+#menu{left:5.5%;width:auto;right:auto;display:flex;justify-content:center;flex-direction:column;align-items:flex-start;text-shadow:0 .15em .8em #05070c80}
+h1{font-size:12.4rem;line-height:1.04;letter-spacing:-.055em;font-weight:1000;transform:skewX(-15deg) scaleX(1.09);transform-origin:left center;-webkit-text-stroke:.032em white}
+.word{font-family:"Arial Black",system-ui,sans-serif;font-size:1.9rem;font-weight:950;letter-spacing:1.29rem;transform:skewX(-21deg);display:flex;align-items:center;margin-top:.64rem}
+.word em{display:block;width:.9rem;height:1.41rem;transform:skewX(-17deg);background:var(--lime);margin-left:.2rem}
+.meta{font-size:max(15px,1.72rem);margin:3.72rem 0 2.84rem;letter-spacing:.08em;display:flex;align-items:center;gap:1.76rem;transform:skewX(-10deg)}
+.meta i{font-weight:400}
+.primary{position:relative;isolation:isolate;display:flex;justify-content:space-between;align-items:center;padding:0 3.1rem 0 1.95rem;font-size:max(21px,2.84rem);height:max(50px,5.58rem);min-width:max(208px,25.4rem);font-weight:950;letter-spacing:.035em;color:#0b0d0a;text-shadow:none}
+.primary:before{content:"";position:absolute;inset:0;background:var(--lime);transform:skewX(-26deg);z-index:-1;transition:background .15s}
+.primary span{transform:skewX(-11deg);-webkit-text-stroke:.025em}
+.primary svg{width:1.35em;stroke-width:1.5;transition:transform .18s}
+.primary:hover{color:#030910}.primary:hover:before{background:white}.primary:hover svg{transform:translateX(.43rem)}
+.row{display:flex;align-items:center;gap:max(22px,4.22rem);font-size:max(15px,1.62rem);font-weight:550;margin-top:2.95rem}
+.row svg{margin-left:.46em}
+.record{font-size:max(13px,1.34rem);font-weight:500;letter-spacing:.06em;margin-top:5rem}
+time,#timer,.numbers{font-variant-numeric:tabular-nums;font-family:ui-monospace,Menlo,monospace}
+.record time{margin-left:1.7rem}
+#tools{position:fixed;right:2.3%;top:3%;z-index:5;display:flex;gap:max(6px,1rem);filter:drop-shadow(0 1px 5px #060c16aa)}
+#tools button{width:max(38px,3.5rem);height:max(38px,3.5rem);font-size:max(18px,1.7rem)}
+#tools svg{stroke-width:1.7}
+#mute.on #wave,#mute:not(.on) #slash{display:none}
+#hud{pointer-events:none;background:linear-gradient(#03061660,transparent 23%,transparent 74%,#0406167a);text-shadow:0 2px 8px #080c18aa}
+.pos{position:absolute;left:3%;top:4%;display:flex;align-items:center;gap:2rem}
+.pos div+div{padding-left:2.1rem;border-left:1px solid #fff7}
+.label{font-weight:700;font-size:max(12px,1.08rem);letter-spacing:.14em}
+.digit{font-size:max(35px,4.4rem);line-height:1.07;font-weight:950;transform:skew(-10deg);letter-spacing:-.04em}
+.digit small{font-size:.45em;color:#eff3fa;letter-spacing:0}
+.lime{color:var(--lime)}
+#timer{font-size:max(17px,2.05rem);margin-top:.3rem;display:block;letter-spacing:.012em}
+#mini{position:absolute;bottom:4%;left:2.7%;width:14.5rem;height:17.8rem;filter:drop-shadow(0 2px 3px #10121b)}
+.progress{position:absolute;top:5.45%;left:50%;transform:translateX(-50%);width:23rem;text-align:center}
+.bar{height:max(3px,.27rem);background:#10152273;margin:.58rem 0;box-shadow:0 0 2px #fff7}
+.bar i{height:100%;display:block;background:var(--lime);transform-origin:left}
+#note{font-size:max(15px,1.7rem);font-weight:850;letter-spacing:.08em;margin-top:1.05rem}
+#dash{position:absolute;right:3.5%;bottom:6%;text-align:right;width:18rem;min-width:135px;transform:skewX(-9deg)}
+#dash .digit{font-size:max(38px,5.7rem);transform:none}
+#dash .digit small{font-size:.23em;letter-spacing:.02em}
+.charge{height:max(8px,.8rem);background:#061823b5;margin:.8rem 0 .5rem;position:relative;overflow:hidden}
+.charge:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 9%,#10192d 9% 10%)}
+#fuel{background:var(--cyan);box-shadow:0 0 16px #35dbff}
+#power{color:#adffff;letter-spacing:.08em}
+#count{position:absolute;top:32%;width:100%;text-align:center;transform:skewX(-12deg);font-weight:1000;color:var(--lime);font-size:9rem;text-shadow:0 .06em .31em #071720}
+#hint{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);font-size:max(13px,1.2rem);white-space:nowrap;text-shadow:0 2px 6px black}
+#overlay,#loading{display:grid;place-content:center;background:linear-gradient(90deg,#040913ef,#06101cbd);backdrop-filter:blur(13px);z-index:6}
+.panel{min-width:min(88vw,470px);max-width:min(89vw,670px);padding:15px 12px;max-height:94vh;overflow:auto;touch-action:pan-y}
+h2{font-weight:950;line-height:1.2;font-size:clamp(30px,4.4rem,74px);margin-bottom:1.6rem;transform:skewX(-9deg);transform-origin:left bottom}
+.pair{display:flex;align-items:center;justify-content:space-between;gap:2.3rem;padding:max(9px,1rem) 0;border-bottom:1px solid #fff3;font-size:clamp(15px,1.45rem,23px)}
+.pair b,.pair time,.pair button{color:var(--lime);font-weight:750}
+.pair button{padding:.23em 0;min-width:6em;text-align:right}
+.panel p{margin:1.2em 0;font-size:clamp(14px,1.25rem,19px);font-weight:450;color:#ccdae0;max-width:34em}
+.panel .row{margin-top:max(22px,2.1rem);gap:1.3em;font-size:clamp(14px,1.4rem,21px);padding:0 12px}
+.panel .primary{font-size:1.04em;min-width:6.4em;height:2.55em;justify-content:center;padding:0 .7em}
+#touch{position:fixed;bottom:3%;left:3%;right:3%;display:none;justify-content:space-between;pointer-events:none}
+#touch button{pointer-events:auto;touch-action:none;font-size:16px;border:1px solid #fffa;border-radius:99px;background:#04142677;min-width:54px;height:54px;margin:4px}
+#touch button.down{background:var(--lime);color:#111}
+@media(pointer:coarse){#touch{display:flex}#mini,#hint{display:none}#dash{bottom:24%}#tools button{width:32px;height:32px}}
+@media(max-aspect-ratio:1/1){:root{--u:min(1.68vw,1vh)}#menu{left:9%}#cover{background-position:62% center}#menu:before{content:"";position:fixed;inset:0;background:linear-gradient(90deg,#0009,transparent);z-index:-1}.progress{top:15%;width:57%}.pos{top:3%}.pos .label{font-size:10px}#tools{gap:0}#hint{font-size:10px}.row{margin-top:24px}#dash{right:6%}}
+@media(max-height:480px){.record{margin-top:2.5rem}.row{margin-top:2rem}.primary{height:43px}.pair{padding:6px 0}}
+</style></head>
+<body><main>
+<canvas id="world" aria-label="潮汐港赛道"></canvas>
+<div id="cover" class="fill"></div>
+<section id="menu">
+<h1>逆潮</h1><div class="word">RIFTLINE<em></em><em></em><em></em></div>
+<div class="meta">潮汐港 <i>/</i> 1 圈 <i>/</i> 6 艘</div>
+<button class="primary" id="start"><span>开始比赛</span><svg viewBox="0 0 32 24"><path d="M2 12h26m-8-8 8 8-8 8"/></svg></button>
+<div class="row"><button id="help">驾驶说明<svg viewBox="0 0 24 24"><rect x="1" y="5" width="22" height="14" rx="2"/><path d="M5 10h.5m4 0h.5m4 0h.5m4 0h.5M8 15h8"/></svg></button><button id="settings">设置<svg viewBox="0 0 24 24"><path d="m10 2 4 .1 1 2.5 2.6 1.5 2.8-.2 2 3.4-1.7 2.3v2.1l1.2 2.1-2 3.2-2.7-.2-2.4 1.4-.9 2H10l-1-2-2.5-1.5-2.5.2-2-3.5 1.4-2.2v-2.6L2 8.3 4 5l2.6.2L9 4z"/><circle cx="12" cy="12" r="3.6"/></svg></button></div>
+<div class="record">最佳用时 <time id="best">--:--.---</time></div>
+</section>
+<section id="hud" hidden>
+<div class="pos"><div><div class="label">名次</div><div class="digit"><span id="rank" class="lime">6</span><small> / 6</small></div></div><div><div class="label">潮汐港　/　单圈</div><time id="timer">00:00.000</time></div></div>
+<div class="progress"><div class="label" id="km"></div><div class="bar"><i id="distance"></i></div><div id="note" class="lime"></div></div>
+<canvas id="mini" width="300" height="370"></canvas>
+<div id="dash"><div class="digit"><span id="speed">0</span><small> KM/H</small></div><div class="charge bar"><i id="fuel"></i></div><div class="label" id="power">冲刺能量</div></div>
+<div id="count"></div><div id="hint">A / D 转向　 ·　空格冲刺　 ·　S 刹车　 ·　C 切换视角</div>
+<div id="touch"><div><button data-key="KeyA">◀</button><button data-key="KeyD">▶</button></div><div><button data-key="KeyS">刹车</button><button data-key="Space">冲刺</button></div></div>
+</section>
+<div id="tools">
+<button id="pause" aria-label="暂停" hidden><svg viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14M16 5v14"/></svg></button>
+<button id="mute" aria-label="切换声音"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M2 9h4l6-5v16l-6-5H2z"/><path id="wave" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path id="slash" d="m16 9 6 6m0-6-6 6"/></svg></button>
+<button id="full" aria-label="切换全屏"><svg viewBox="0 0 24 24"><path d="M3 8V3h5m8 0h5v5m0 8v5h-5M8 21H3v-5"/></svg></button></div>
+<section id="overlay" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="topic"><h2 id="topic"></h2><div id="details"></div><div class="row" id="buttons"></div></div></section>
+<section id="loading" hidden>正在装载潮汐港…</section>
+</main><script>@JS@</script></body></html>

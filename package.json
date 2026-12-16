@@ -1,0 +1,14 @@
+{
+  "name": "browser-game-duo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "潮间游戏厅 · 逆潮和小满湾的浏览器试玩版",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test xiaoman-bay/tests/core.test.mjs && node riftline/src/testsim.mjs"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": { "three": "0.180.0" },
+  "devDependencies": { "esbuild": "0.25.11" }
+}

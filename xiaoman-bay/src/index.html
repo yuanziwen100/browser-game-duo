@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#34462d">
+<title>小满湾 · 海边的像素农场</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<div id="surround"></div>
+<main id="play" aria-label="小满湾农场">
+ <canvas id="world" width="1672" height="941" tabindex="0" aria-label="农场。点击田地或用方向键移动，空格行动，B 打开背包，H 查看玩法。"></canvas>
+ <button id="status" aria-label="时钟、天气和潮汐">
+  <img id="weather" alt="" draggable="false">
+  <div class="date"><span id="date">春　1 日</span><time id="clock">08:00</time></div>
+  <div class="resources"><div id="wallet"><img data-img="coin" alt="金币"><span id="cash">80</span></div>
+   <div class="battery"><img data-img="bolt" alt="体力"><div class="tube"><div id="energy"></div></div></div>
+  </div>
+ </button>
+ <div id="shortcuts">
+  <button id="pack" aria-label="查看背包"><img data-img="bag" alt=""></button>
+  <button id="speaker" aria-label="切换声音" aria-pressed="true"></button>
+  <button id="options" aria-label="设置和帮助"></button>
+ </div>
+ <div id="notices" aria-live="polite"></div>
+ <div id="hoverName" hidden></div>
+ <button id="quest" aria-label="手记和任务">
+  <strong id="goalName">松松土</strong>
+  <div><b id="goalCheck"></b><span id="goalDesc"></span><span id="goalProgress"></span></div>
+ </button>
+ <div id="cue"><span id="hint">点击田地翻土</span></div>
+ <div id="belt" role="toolbar" aria-label="工具栏"></div>
+ <div id="portrait">横过手机，能看清更多细节</div>
+ <div id="fade" hidden><div id="titleDay"></div><div id="titleSub"></div></div>
+</main>
+<div id="veil" hidden>
+ <div id="dialog" role="dialog" aria-modal="true" aria-labelledby="windowTitle">
+  <div id="paperEdge">
+  <header><img id="emblem" alt=""><h1 id="windowTitle"></h1><span id="headRight"></span><button id="close" aria-label="关闭">×</button></header>
+  <nav id="tabs" hidden></nav>
+  <div id="sheet"></div>
+  <div id="foot" hidden></div>
+  </div>
+ </div>
+</div>
+<div id="notice" role="status" hidden></div>
+<div id="loading"><div>小满湾</div><span>正在铺好田地…</span></div>
+<input type="file" id="restore" accept="application/json,.json" hidden>
+<script>/*CODE*/</script>
+</body></html>
