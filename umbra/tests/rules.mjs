@@ -25,6 +25,20 @@ for(const level of [0,1,2]){
   assert(Math.abs(e.cd-base*g.lvl.delay*.75)<1e-6,type+' recovery at level '+level);
  }
 }
+// All orb types, including the angled ones in a volley, travel 20% faster.
+for(const level of [0,1,2]){
+ const g=new Mission(level);
+ for(const [type,base,damage] of [['shard',10.4,17],['wisp',13.1,11],['spire',11.9,24],['eclipse',13.5,31]]){
+  const e=g.foes.find(foe=>foe.type===type);
+  for(const angle of [0,-.21,.21]){
+   g.fireOrb(e,g.eye,angle);
+   const o=g.orbs.at(-1);
+   const speed=Math.hypot(o.vx,o.vy,o.vz);
+   assert(Math.abs(speed-base*1.2/Math.sqrt(g.lvl.delay))<1e-6,type+' orb speed at level '+level);
+   assert.equal(o.damage,damage);
+  }
+ }
+}
 const stage=()=>{
  const g=new Mission(1);g.owned.fill(true);
  g.foes=g.foes.filter(e=>e.big);let a=g.spawn(0,19,1.68,-1,'shard'),b=g.spawn(3,17,1.68,-1,'shard');g.p.pitch=0;return [g,a,b]

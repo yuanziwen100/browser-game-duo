@@ -7,6 +7,7 @@ export const levels=[
 ];
 // Scale recovery only. Difficulty also affects orb speed, and the warning has its own timer.
 const FOE_RECOVERY_SCALE=.75;
+const ORB_SPEED_SCALE=1.2;
 const xyz=(x,y,z)=>({x,y,z});
 const distance=(a,b)=>hypot(a.x-b.x,a.y-b.y,a.z-b.z);
 const planar=(a,b)=>hypot(a.x-b.x,a.z-b.z);
@@ -226,7 +227,8 @@ export class Mission{
   this.combat=0;this.resetPlayer();this.emit({type:'resume'});
  }
  fireOrb(e,target,spread=0){
-  const dx=target.x-e.x,dy=target.y-e.y,dz=target.z-e.z,l=max(1,hypot(dx,dy,dz)),v=(e.big?13.5:e.spire?11.9:e.wisp?13.1:10.4)/Math.sqrt(this.lvl.delay);
+  const dx=target.x-e.x,dy=target.y-e.y,dz=target.z-e.z,l=max(1,hypot(dx,dy,dz));
+  const v=ORB_SPEED_SCALE*(e.big?13.5:e.spire?11.9:e.wisp?13.1:10.4)/Math.sqrt(this.lvl.delay);
   this.orbs.push({id:this.nextID++,x:e.x,y:e.y,z:e.z,vx:v*(dx*cos(spread)-dz*sin(spread))/l,vy:v*dy/l,vz:v*(dz*cos(spread)+dx*sin(spread))/l,life:7,source:e,damage:e.big?31:e.spire?24:e.wisp?11:17});
   this.emit({type:'orb',foe:e});
  }
