@@ -1,0 +1,13 @@
+MONSOON  /  MEI LAN ESTUARY
+Hostage Rescue
+
+Tropical rain has cut off the river road.
+A ferry is waiting at the south pier.
+
+Rescue the four civilians: two from the West Cabin
+and two from the North Warehouse.
+Bring them back to the marked zone on the South Pier.
+
+Players: up to 16 per side
+Map: cs_monsoon
+Original environment by Tide Arcade

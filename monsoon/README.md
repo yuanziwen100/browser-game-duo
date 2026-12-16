@@ -1,10 +1,36 @@
 # 雨幕行动 · 湄岚河口
 
-[在线试玩](https://yuanziwen100.github.io/browser-game-duo/monsoon/) · [离线版](https://github.com/yuanziwen100/browser-game-duo/releases/latest/download/monsoon.html) · [实机演示](https://github.com/yuanziwen100/browser-game-duo/releases/download/v1.2.0/monsoon-field.mp4) · [Blender 人物工程](https://github.com/yuanziwen100/browser-game-duo/releases/download/v1.2.0/monsoon-characters.blend)
+[在线试玩](https://yuanziwen100.github.io/browser-game-duo/monsoon/) · [离线版](https://github.com/yuanziwen100/browser-game-duo/releases/download/v1.4.0/monsoon.html) · [实机演示](https://github.com/yuanziwen100/browser-game-duo/releases/download/v1.4.0/monsoon-field.mp4) · [Blender 人物工程](https://github.com/yuanziwen100/browser-game-duo/releases/download/v1.4.0/monsoon-characters.blend)
 
 [![雨林营地实机画面](preview.jpg)](https://yuanziwen100.github.io/browser-game-duo/monsoon/)
 
-## 网页版 1.3
+## 1.4 联机行动
+
+[Apple 芯片 Mac](https://github.com/yuanziwen100/browser-game-duo/releases/download/v1.4.0/monsoon-mac-arm64.zip) · [Intel Mac](https://github.com/yuanziwen100/browser-game-duo/releases/download/v1.4.0/monsoon-mac-x64.zip) · [64 位 Windows](https://github.com/yuanziwen100/browser-game-duo/releases/download/v1.4.0/monsoon-win-x64.exe) · [联机实录](https://github.com/yuanziwen100/browser-game-duo/releases/download/v1.4.0/monsoon-online.mp4)
+
+每台电脑只需开一份游戏。重复打开桌面版会唤回原来的窗口。选「联机行动」，输入行动代号。**谁创建房间，谁的电脑负责运行这一局**。两端使用同一版游戏。
+
+1. 两台电脑在同一网络时，两人都用桌面版，选「局域网」。房主创建房间，复制完整邀请码，私下发给好友。如有多个可用地址，选与朋友处于同一网络的那个。
+2. 在不同网络时，双方选「互联网」。桌面版和网页版都可以用 10 位房间号。网页会通过 [PeerJS](https://peerjs.com/client/getting-started) 公共服务寻找房间，随后玩家电脑直接通信。部分网络会阻止直连。此版本未配置代为转发全局比赛数据的中继服务。
+3. 好友将邀请码粘到「加入好友」并点「加入」。对抗时可以更换队伍，两个队伍都有人后，房主点「开始行动」。
+4. 按 M 看地图，按住 N 看战绩，按 G 请求集合，按 P 进入联机菜单。菜单不会暂停全局时钟。房主要保留房间时，选「结束对局」带全队回大厅。关闭房间会断开所有连接。请让房主的游戏保持前台运行。
+5. 中途掉线时，席位保留最多 27 秒。可在原窗口用同一个邀请码重进。主动离开、关窗、房主退出后无法保证恢复原席位。
+
+| 模式 | 人数 | 胜利条件 |
+| --- | --- | --- |
+| 夺讯对抗 | 2 至 10 人，每队最多 5 人 | 靠近信标按 F 接通，守住 12 秒或让对方全员出局。双方同时在场时暂停传输。每回合 90 秒，时间到时控制信标的一队得分。每 4 回合换边，先得 5 分获胜 |
+| 合作战役 | 2 至 4 人 | 从两处取回记录，完成最后任务后在南码头集合。全队共享目标进度，出局 5 秒后重返 |
+| 单人行动 | 1 人 | 从南码头出发，独自完成任务，可随时暂停 |
+
+Mac 包使用本地签名，未经 Apple 公证。Windows 便携版未使用开发者证书签名。网络下载可能收到系统提示。桌面运行环境及打包方法见 [桌面版说明](desktop/pack/README.md)。
+
+### 两种地图体验
+
+[三维漫游](https://yuanziwen100.github.io/browser-game-duo/monsoon/estuary/) 直接展示为 CS 1.6 制作的营救地图。也可下载 [地图](https://github.com/yuanziwen100/browser-game-duo/releases/download/v1.4.0/cs_monsoon.zip)、[可编辑关卡与材质](https://github.com/yuanziwen100/browser-game-duo/releases/download/v1.4.0/cs_monsoon-source.zip) 和 [服务器插件](https://github.com/yuanziwen100/browser-game-duo/releases/download/v1.4.0/monsoon-match-amxx.zip)。安装到已有 CS 环境前，请阅读[地图说明](https://github.com/yuanziwen100/browser-game-duo/tree/main/monsoon-map)。
+
+独立游戏无需安装 CS，使用自己的场景、模型、音效和联机协议。房主端在独立的后台线程里计算玩家位置、任务进度和胜负。浏览器和桌面版的回合规则参考并改写了 [ReGameDLL_CS 的判胜逻辑](https://github.com/rehlds/ReGameDLL_CS/blob/856e0d2361cf1f07bc004ad1c7f9aa3871030d33/regamedll/dlls/multiplay_gamerules.cpp)，另加夺讯、传输倒计时与换边规则。两种游戏环境不能互相加房。相关声明见 [ReGameDLL_CS](REGAMEDLL-LICENSE.txt) 和 [PeerJS 及依赖](PEERJS-LICENSES.txt)。
+
+## 保留的单人内容
 
 - 新增「岚隼」狙击枪。可以从主菜单的武器库选它出发，也可以在关卡中按 **3** 切换。按住鼠标右键或触屏的「瞄准」进入放大视野。
 - 站在低屋檐前，出现「攀上屋檐」时按空格。上去后可以沿檐走，也可以在出现「登上屋顶」后再按空格。触屏用跳跃按钮。高层屋顶需要先找到邻近的平台。
@@ -12,7 +38,7 @@
 
 ## 第一次进入河口
 
-选择「开始行动」直接进入关卡。分别前往河岸木屋和北侧仓库，拿到两份转运记录后找到洛昆，最后回到南边码头登艇。两处情报点可以按任意顺序前往，也会保存本局的重返位置。退出本局或刷新页面会清除任务进度。
+选择「单人行动」直接进入关卡。分别前往河岸木屋和北侧仓库，拿到两份转运记录后找到洛昆，最后回到南边码头登艇。两处情报点可以按任意顺序前往，也会保存本局的重返位置。退出本局或刷新页面会清除任务进度。
 
 | 操作 | 电脑 | 触屏 |
 | --- | --- | --- |
@@ -38,7 +64,7 @@
 
 ## 从源码生成游戏
 
-在仓库根目录运行以下命令，依次安装依赖、测试任务流程、生成可独立运行的网页。请使用 Node.js 18 或更新版本。
+在本文件所在的 monsoon 目录中执行以下命令。请使用 Node.js 22.12 或更新版本。npm 是随 Node.js 提供的依赖安装和脚本工具。
 
 ```sh
 npm ci
@@ -46,13 +72,24 @@ npm test
 npm run build
 ```
 
-普通修改直接使用仓库已有的压缩人物模型 `blender/build/people.bin.gz`。如需重新生成人物，将上述 Blender 基础模型压缩包解压到 `monsoon/blender/inputs/base/` 下，使其包含 `human_base_meshes_bundle.blend`。从仓库根目录依次运行以下命令。可将 `blender` 替换为本机 Blender 程序的路径。
+上面的命令会依次安装依赖、运行游戏规则和局域网测试、生成单文件网页 `dist/monsoon.html`。如果使用完整的游戏厅仓库，在仓库根目录运行同样的三条命令将同时更新四款游戏。根目录下的 `monsoon/index.html` 应与本项目单独构建的成品一致。
+
+- `npm run test:browser` 检查鼠标、键盘、触屏、人物、攀爬、通关和离线启动，需安装 Chrome。
+- `npm run test:online` 使用两个独立浏览器窗口测试互联网建房、入房和同步，会联系公共房间服务。
+- `npm run test:lan` 在不打开桌面窗口的情况下运行两名模拟玩家。两者使用桌面版原有的局域网模块，完成五回合和合作模式的连接测试。
+- `node --test tests/window.cjs` 使用模拟窗口检查重复启动、隐藏、最小化和正常退出，测试不会创建桌面窗口。
+
+`src/net/server.js` 负责房主模拟，`src/net/rules.js` 负责回合规则，`src/net/replica.js` 和 `lobby.js` 负责玩家视图与大厅，`desktop/lan.cjs` 与 `src/internet.js` 分别处理局域网和互联网连接。
+
+### 重新生成人物
+
+普通修改直接使用 `blender/build/people.bin.gz`。从 GitHub 获取源码后，需将上文提到的 Blender 基础模型包解压到 `blender/inputs/base/`，使其包含 `human_base_meshes_bundle.blend`。打开终端，在本文件所在目录运行以下命令。Apple 芯片 Mac 可将 `blender` 替换为 `/Applications/Blender.app/Contents/MacOS/Blender`。
 
 ```sh
-blender --background --factory-startup --disable-autoexec --python-exit-code 19 -P monsoon/blender/src/export.py
-blender --background --factory-startup --disable-autoexec --python-exit-code 19 -P monsoon/blender/src/deliver.py
-blender --background --factory-startup --disable-autoexec --python-exit-code 19 -P monsoon/blender/src/verify.py
+blender --background --factory-startup --disable-autoexec --python-exit-code 19 -P blender/src/export.py
+blender --background --factory-startup --disable-autoexec --python-exit-code 19 -P blender/src/deliver.py
+blender --background --factory-startup --disable-autoexec --python-exit-code 19 -P blender/src/verify.py
 npm run build
 ```
 
-第一步生成游戏模型，第二步保存可编辑工程，第三步重新打开工程，检查骨架、模型部件、面数和内置图片是否与游戏匹配。最后一步把人物数据与游戏一起写进 `monsoon/index.html`。游戏使用 [Three.js](THREE-LICENSE.txt) 绘制三维场景。
+第一步生成游戏模型，第二步保存可编辑工程，第三步重新打开工程，检查骨架、模型部件、面数和内置图片。最后一步把人物数据和游戏一起写进网页。游戏使用 [Three.js](THREE-LICENSE.txt) 绘制三维场景。

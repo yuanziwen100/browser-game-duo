@@ -1,14 +1,21 @@
 {
   "name": "browser-game-duo",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "private": true,
   "type": "module",
   "description": "潮间游戏厅 · 逆潮、小满湾、蚀光与雨幕行动的浏览器试玩版",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node --test xiaoman-bay/tests/core.test.mjs && node riftline/src/testsim.mjs && node umbra/tests/rules.mjs && node umbra/tests/sim.mjs && node monsoon/tests/rules.mjs && node monsoon/tests/traversal.mjs && node monsoon/tests/update130.mjs && node monsoon/tests/sim.mjs"
+    "test": "node --test xiaoman-bay/tests/core.test.mjs && node riftline/src/testsim.mjs && node umbra/tests/rules.mjs && node umbra/tests/sim.mjs && node monsoon/tests/rules.mjs && node monsoon/tests/traversal.mjs && node monsoon/tests/update130.mjs && node monsoon/tests/sim.mjs && node monsoon/tests/rooms.mjs && node --test monsoon/tests/lan.cjs monsoon/tests/window.cjs"
   },
-  "engines": { "node": ">=18" },
-  "dependencies": { "three": "0.180.0" },
-  "devDependencies": { "esbuild": "0.25.11" }
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "peerjs": "1.5.5",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.11"
+  }
 }

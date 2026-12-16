@@ -13,14 +13,16 @@
 | [蚀光 · UMBRA](https://yuanziwen100.github.io/browser-game-duo/umbra/) | [雨幕行动 · MONSOON](https://yuanziwen100.github.io/browser-game-duo/monsoon/) |
 | :-- | :-- |
 | [![蚀光雪线观测站](umbra/preview.jpg)](https://yuanziwen100.github.io/browser-game-duo/umbra/) | [![雨幕行动湄岚河口](monsoon/preview.jpg)](https://yuanziwen100.github.io/browser-game-duo/monsoon/) |
-| 收集配件，击散蚀心并撤离。 | 穿过雨林营地，携情报撤离。 |
+| 收集配件，击散蚀心并撤离。 | 2 至 10 人争夺信标，或组队撤离。 |
 | [进入行动](https://yuanziwen100.github.io/browser-game-duo/umbra/) · [离线版](https://github.com/yuanziwen100/browser-game-duo/releases/latest/download/umbra.html) · [源码](umbra/) | [潜入河口](https://yuanziwen100.github.io/browser-game-duo/monsoon/) · [离线版](https://github.com/yuanziwen100/browser-game-duo/releases/latest/download/monsoon.html) · [源码](monsoon/) |
 
 ## 雨幕行动
 
 **[在线试玩](https://yuanziwen100.github.io/browser-game-duo/monsoon/) · [下载单文件版](https://github.com/yuanziwen100/browser-game-duo/releases/latest/download/monsoon.html) · [观看 31 秒实机演示](https://github.com/yuanziwen100/browser-game-duo/releases/download/v1.2.0/monsoon-field.mp4) · [下载 Blender 人物工程](https://github.com/yuanziwen100/browser-game-duo/releases/download/v1.2.0/monsoon-characters.blend)**
 
-网页版 1.3 加入「岚隼」狙击枪和屋檐攀爬。按 **3** 切换到岚隼，靠近低屋檐按 **空格** 攀上去。脚步声会随步速和地面材质变化。
+**1.4 支持房主联机。** 选「联机行动」创建房间，将邀请码发给好友。夺讯对抗可容纳 2 至 10 人，合作战役支持 2 至 4 人。桌面版可以通过同一个局域网连接，互联网联机也支持网页版。主菜单仍提供单人行动、人物档案和之前的屋檐攀爬及材质脚步声。
+
+[Apple 芯片 Mac](https://github.com/yuanziwen100/browser-game-duo/releases/download/v1.4.0/monsoon-mac-arm64.zip) · [Intel Mac](https://github.com/yuanziwen100/browser-game-duo/releases/download/v1.4.0/monsoon-mac-x64.zip) · [Windows 64 位](https://github.com/yuanziwen100/browser-game-duo/releases/download/v1.4.0/monsoon-win-x64.exe) · [联机实录](https://github.com/yuanziwen100/browser-game-duo/releases/download/v1.4.0/monsoon-online.mp4) · [操作与建房](monsoon/) · [三维地图漫游](https://yuanziwen100.github.io/browser-game-duo/monsoon/estuary/) · [CS 1.6 地图及插件](monsoon-map/)
 
 在河岸木屋与北侧仓库各取一份转运记录，次序由你决定。完成任务后，回到南侧码头撤离。点主菜单的「人物」，拖动旋转四名角色，切到「灰模」可以去掉颜色看五官和衣装的立体结构。
 
@@ -59,13 +61,13 @@
 
 ## 离线游玩
 
-下载单款游戏后，直接用浏览器打开对应的 HTML 文件。下载四款合集后，先解压，再双击其中一个游戏文件。画面和声音都包含在游戏文件里，无需安装或联网。手机建议横屏。《逆潮》《蚀光》和《雨幕行动》需要浏览器支持硬件加速，画面不流畅时可在设置中选择「流畅」。
+下载单款游戏后，直接用浏览器打开对应的 HTML 文件。下载四款合集后，先解压，再双击其中一个游戏文件。单人内容的画面和声音都包含在游戏里，可以离线玩。互联网房间需要联网。手机建议横屏。《逆潮》《蚀光》和《雨幕行动》需要浏览器支持硬件加速，画面不流畅时可在设置中选择「流畅」。
 
 ## 源码与测试
 
 每款游戏占一个目录。目录中的 `index.html` 是可以直接玩的版本，`src/` 放可编辑源码，`preview.jpg` 是实机截图。仓库根目录的 `index.html` 是游戏选择页。
 
-如需修改游戏，请安装 Node.js 18 或更新版本，在仓库根目录运行以下命令。它们依次安装依赖、运行玩法测试、重新生成四款游戏的单文件版本。
+如需修改游戏，请安装 Node.js 22.12 或更新版本，在仓库根目录运行以下命令。它们依次安装依赖、运行玩法测试、重新生成四款游戏的单文件版本。
 
 ```sh
 npm ci

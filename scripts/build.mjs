@@ -74,11 +74,17 @@ async function expedition(name) {
     }
   }
   const js = await bundle(dir, 'src/app.js', { define: { __DEBUG__: 'false' } });
-  const license = read(path.join(dir, 'THREE-LICENSE.txt'));
+  const online = name === 'monsoon';
+  const room = online ? await bundle(dir, 'src/net/room-worker.js') : '';
+  const license = [read(path.join(dir, 'THREE-LICENSE.txt'))];
+  if (online) for (const file of ['PEERJS-LICENSES.txt', 'REGAMEDLL-LICENSE.txt']) {
+    license.push(read(path.join(dir, file)));
+  }
   const html = read(path.join(dir, 'src/shell.html'))
     .replace('/*STYLE*/', () => read(path.join(dir, 'src/app.css')))
     .replace('/*CODE*/', () => 'const ART=' + JSON.stringify(art) + ';\n' +
-      script(js) + '\n/*' + license + '*/');
+      (online ? 'const ROOM_SCRIPT=' + script(JSON.stringify(room)) + ';\n' : '') +
+      script(js) + '\n/*' + license.join('\n') + '*/');
   publish(name, html);
 }
 

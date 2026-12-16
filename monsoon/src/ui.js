@@ -143,14 +143,23 @@ export function panel(name,settings,g,fromMenu,coarse){
   const bindings=coarse?[
     ['移动','左侧摇杆'],['转动视角','滑动右侧'],['开火','按住 ◎'],['使用或拾取','互动'],['装配','右上角武器图标'],['左右探头','按住左探 / 右探'],['翻越与攀爬','靠近后按跳跃'],['暂停 / 地图','右上角']
   ]:[['移动','W A S D'],['转动视角','鼠标 / 方向键'],['开火','左键 / V'],['瞄准','按住右键'],['拾取或互动','F'],['武器库','Tab / B'],['快跑','按住 Shift'],['跳跃 / 攀爬','空格'],['换弹','R'],['切换武器','1 / 2 / 3'],['蹲下或站起','C'],['左右探头','按住 Q / E'],['行动地图','M'],['暂停','P / Esc']];
-  html='<p class="panelNote">地方军阀洛昆控制了湄岚河口。夺取赤鹫军的两份转运记录，击败洛昆，回码头撤离。<br>河岸木屋和北侧仓库可按任意顺序前往。</p>'+
+  const goal=g.net?.beacon?'靠近信标按 F 接通，守住 12 秒或让对方全员出局。两队同时靠近会中断倒计时。先拿 5 分获胜。':'地方军阀洛昆控制了湄岚河口。夺取赤鹫军的两份转运记录，击败洛昆，回码头撤离。<br>河岸木屋和北侧仓库可按任意顺序前往。'
+  if(g.net&&!coarse)bindings.push(['记分板','按住 N'],['请求集合','G'])
+  html='<p class="panelNote">'+goal+'</p>'+
     '<div class="guide">'+bindings.map(([a,b])=>'<div><span>'+a+'</span><kbd>'+b+'</kbd></div>').join('')+'</div>'+
-    '<p class="guideNote">靠近配件箱互动即可拾取，装配时行动暂停。地图可以追踪配件。<br>面对低屋檐、沙袋、箱子或黄色梯子，按跳跃键翻越或攀爬。离开战斗后生命会自动恢复。'+(coarse?'':'<br>如果鼠标无法锁定，可拖动转向，左键点按或按住开火，也可用 V 开火。')+'</p>'
+    '<p class="guideNote">'+(g.net?'联机时打开菜单或装配页，行动仍在继续。':'靠近配件箱互动即可拾取，装配时行动暂停。地图可以追踪配件。')+'<br>面对低屋檐、沙袋、箱子或黄色梯子，按跳跃键翻越或攀爬。离开战斗后生命会自动恢复。'+(coarse?'':'<br>如果鼠标无法锁定，可拖动转向，左键点按或按住开火，也可用 V 开火。')+'</p>'
+ }else if(name==='pause'&&g.net){
+  title='联机菜单';
+  html='<p class="panelNote">对局仍在继续　 /　'+(g.net.beacon?'夺讯对抗':'合作战役')+'　 /　'+clock(g.time)+'</p>'+
+   '<div class="rows">'+button('resume','继续行动','',true)+button('map','行动地图','compass')+button('bench','武器库','item')+button('guide','操作指南','compass')+button('settings','设置','gear')+button('exit',g.owner?'结束对局':'离开房间')+'</div>'
  }else if(name==='pause'){
   title='行动暂停';
   html='<p class="panelNote">湄岚河口　 /　'+levels[g.level].name+'　 /　'+clock(g.time)+'</p>'+
    '<div class="mission">'+stations.map((s,i)=>'<div class="'+(g.flags[i]?'done':'')+'"><b>'+s.code+'</b><strong>'+s.name+'</strong><small>'+(g.flags[i]?'已取得'+s.file:'夺取'+s.file)+'</small></div>').join('')+'</div>'+
    '<div class="rows">'+button('resume','继续行动','',true)+button('map','行动地图','compass')+button('bench','武器库','item')+button('guide','操作指南','compass')+button('settings','设置','gear')+button('exit','返回主菜单')+'</div>'
+ }else if(name==='exit'&&g.net){
+  title=g.owner?'结束当前对局？':'离开房间？';
+  html='<p class="panelNote">'+(g.owner?'返回大厅后队友仍在房里。关闭房间会断开所有连接。':'离开后将退出本局，需等下一局才能重新加入。')+'</p><div class="rows">'+button('resume','继续行动','',true)+(g.owner?button('stopMatch','全员返回大厅'):'')+button('quitRoom',g.owner?'关闭房间':'离开房间')+'</div>'
  }else if(name==='exit'){
    title='结束本次行动？';
    html='<p class="panelNote">返回主菜单会清空本局已拾取的配件和情报进度。</p><div class="rows">'+button('resume','继续行动','',true)+button('menu','结束并返回')+'</div>'

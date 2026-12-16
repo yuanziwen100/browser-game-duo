@@ -1,0 +1,12 @@
+const fs=require('fs'),esbuild=require('esbuild'),path=require('path');
+fs.mkdirSync('dist',{recursive:true});
+const dev=process.argv.includes('--dev');
+const inline=fs.readdirSync('art').sort().filter(x=>x.endsWith('.webp')&&!['portrait.webp','faces.webp','outfit.webp'].includes(x)).map(x=>[path.basename(x,'.webp'),'data:image/webp;base64,'+fs.readFileSync('art/'+x).toString('base64')]);
+inline.push(['people',fs.readFileSync('blender/build/people.bin.gz').toString('base64')]);
+for(const k of fs.readdirSync('audio').sort().filter(x=>/^call(?:[3-9]|10)\.mp3$/.test(x)))inline.push([path.basename(k,'.mp3'),'data:audio/mpeg;base64,'+fs.readFileSync('audio/'+k).toString('base64')]);
+const js=esbuild.buildSync({entryPoints:['src/app.js'],bundle:true,format:'iife',write:false,target:'es2020',minify:!dev,legalComments:'none',define:{__DEBUG__:dev?'true':'false'}}).outputFiles[0].text;
+const worker=esbuild.buildSync({entryPoints:['src/net/room-worker.js'],bundle:true,format:'iife',write:false,target:'es2020',minify:!dev,legalComments:'none'}).outputFiles[0].text;
+const licenses=['node_modules/three/LICENSE','PEERJS-LICENSES.txt','REGAMEDLL-LICENSE.txt'].map(file=>fs.readFileSync(file,'utf8')).join('\n');
+const html=fs.readFileSync('src/shell.html','utf8').replace('/*STYLE*/',()=>fs.readFileSync('src/app.css','utf8')).replace('/*CODE*/',()=> 'const ART='+JSON.stringify(Object.fromEntries(inline))+';\nconst ROOM_SCRIPT='+JSON.stringify(worker)+';\n'+js.replace(/<\/script/ig,'<\\/script')+'\n/*'+licenses+'*/');
+let out=dev?'dist/dev.html':'dist/monsoon.html';
+fs.writeFileSync(out,html);console.log(out,(Buffer.byteLength(html)/1048576).toFixed(2)+' MiB');

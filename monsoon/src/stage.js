@@ -46,9 +46,28 @@ function interactables(scene,m){
   box(a,m.lime,.264,0,.248,.71,.018,.017);
   batch(a);return a
  });
+ const relay=group(scene)
+ const haloMat=new T.MeshBasicMaterial({color:0xcaf324})
+ const radiusMat=new T.MeshBasicMaterial({color:0xcaf324,transparent:true,opacity:.72,depthWrite:false,side:T.DoubleSide})
+ const perimeter=new T.Mesh(new T.RingGeometry(2.58,2.64,80),radiusMat)
+ perimeter.position.y=.042;perimeter.rotation.x=-P/2;relay.add(perimeter)
+ box(relay,m.iron,0,.091,0,.42,.182,.42,.044)
+ box(relay,m.black,0,.542,0,.136,.94,.136,.039)
+ box(relay,m.iron,0,.902,0,.337,.291,.25,.034)
+ box(relay,haloMat,0,1.117,0,.248,.14,.199,.024)
+ box(relay,haloMat,0,.45,0,.146,.04,.146)
+ const beaconLight=glow(relay,0xc9f624,0,1.22,0,.95,.95,.65,m.soft)
  let lamp=glow(scene,0xd6ff59,0,.39,34.29,1.87,1.87,.66,m.soft);
  return g=>{
-  pickups.forEach((a,i)=>a.visible=!g.owned[i]);papers.forEach((a,i)=>a.visible=!g.flags[i]);
+  pickups.forEach((a,i)=>a.visible=!g.owned[i]);papers.forEach((a,i)=>a.visible=!g.flags[i]&&!g.net?.beacon);
+  relay.visible=!!g.net?.beacon
+  if(relay.visible){
+   const {beacon,owner}=g.net
+   relay.position.set(beacon.x,0,beacon.z)
+   const tint=[0x59daf4,0xff9a58][owner]||0xc9f624
+   haloMat.color.setHex(tint);radiusMat.color.copy(haloMat.color);beaconLight.material.color.copy(haloMat.color)
+   beaconLight.material.opacity=.54+.28*sin(g.time*4)
+  }
   lamp.visible=g.phase===2&&g.state==='live'
  }
 }

@@ -1,3 +1,4 @@
+import {multiplayer} from './net/lobby.js';
 import {galleryInput} from './dossier.js';
 import {Mission,levels} from './game.js';
 import {clamp} from './layout.js';
@@ -13,6 +14,21 @@ let departureTime=0,lastTime=performance.now(),lastCover=0,tapUntil=0,lastTouch=
 const coarse=matchMedia('(pointer:coarse)').matches;
 const control={touch:coarse,mx:0,mz:0,fire:false,aim:false,tap:false,stick:null,drag:null,get lock(){return document.pointerLockElement===app}};
 const savedLevel=()=>settings.level;
+const multi=multiplayer({
+ settings,respond,
+ enter(){
+  audio.silence();fromMenu=true;setMode('room');$('#room').scrollTop=0
+ },
+ begin(snapshot,first){
+  audio.silence();worldInit();
+  if(first||mode!=='play')play();
+  if(!control.touch&&!control.lock)showTip=true;
+  g.owner=multi.owner;
+  return g
+ },
+ leave(){audio.silence();worldInit();fromMenu=true;setMode('menu')}
+});
+$('.netBackdrop').style.backgroundImage='url('+ART.cover+')';
 function notify(s,ms=2200){
  clearTimeout(oldNotice);$('#notice').textContent=s;$('#notice').hidden=false;oldNotice=setTimeout(()=>$('#notice').hidden=true,ms)
 }
@@ -45,6 +61,7 @@ function setMode(next){
  $('#panel').hidden=mode!=='panel';
  $('#bench').hidden=mode!=='bench';
  $('#gallery').hidden=mode!=='gallery';gallery.clear();
+ $('#room').hidden=mode!=='room';
  touch.hidden=!control.touch;
  $('#notice').hidden=true;lastTime=performance.now();
 }
@@ -84,6 +101,7 @@ function openBench(id){
 }
 function back(){
  audio.cue('close');
+ if(mode==='room'){multi.back();return}
  if(mode==='gallery'){fromMenu=true;setMode('menu')}
  else if(mode==='bench'){
   if(benchMenu)setMode('menu');
@@ -107,6 +125,9 @@ function act(name){
  audio.enable();
  if(!['start','mute','equip','bench','back'].includes(name))audio.cue('ui');
  switch(name){
+  case 'online':withStage(()=>multi.enter());break;
+  case 'quitRoom':multi.close();break;
+  case 'stopMatch':multi.stop();break;
   case 'start':case 'again':start();break;
   case 'pause':if(mode==='play')showPanel('pause');break;
   case 'back':back();break;
@@ -157,6 +178,10 @@ function axes(){
 }
 function keydown(e){
  const k=e.code;
+ if(mode==='room'){
+  if(k==='Escape'){e.preventDefault();multi.back()}
+  return
+ }
  if(e.metaKey||e.ctrlKey||e.altKey)return;
  if(k==='Tab'&&mode!=='play'&&mode!=='bench')return;
  if(e.target.tagName==='INPUT'&&!['Escape','KeyP','KeyU'].includes(k))return;
@@ -170,7 +195,7 @@ function keydown(e){
  if(pending)return;
  if(k==='Enter'&&e.target.closest?.('button')){e.target.closest('button').click();return}
  if(mode==='menu'){
-   if(k==='Enter'||k==='Space')act('start');else if(k==='KeyB')act('bench');else if(k==='KeyH')act('guide');else if(k==='KeyI')act('gallery');return
+   if(k==='Enter'||k==='Space')act('start');else if(k==='KeyB')act('bench');else if(k==='KeyH')act('guide');else if(k==='KeyI')act('gallery');else if(k==='KeyL')act('online');return
  }
  if(mode==='gallery'){if(k==='KeyI')back();else gallery.key(k);return}
  if(mode==='panel'){
@@ -197,7 +222,8 @@ function keydown(e){
  else if(k==='KeyR')g.reload();
  else if(k==='Space')g.jump();
  else if(/^Digit[123]$/.test(k))g.select(Number(k.at(-1))-1);
- else if(k==='KeyC'&&!g.p.climb)g.p.low=!g.p.low;
+ else if(k==='KeyC'&&!g.p.climb){if(multi.playing)g.duck();else g.p.low=!g.p.low}
+ else if(k==='KeyG'&&multi.playing)multi.gather();
  else if(k==='KeyV')control.tap=true;
 }
 window.addEventListener('keydown',keydown);window.addEventListener('keyup',e=>keys.delete(e.code));
@@ -242,7 +268,7 @@ app.addEventListener('pointerdown',e=>{
     let k=b.dataset.pad;b.setPointerCapture(e.pointerId);
     if(k==='left'||k==='right')keys.add(k==='left'?'KeyQ':'KeyE');
     if(k==='dash')keys.add('ShiftLeft');
-    if(k==='low'&&!g.p.climb){g.p.low=!g.p.low;b.textContent=g.p.low?'站起':'蹲下'}
+    if(k==='low'&&!g.p.climb){if(multi.playing)g.duck();else g.p.low=!g.p.low;b.textContent=g.p.low?'站起':'蹲下'}
     if(k==='swap')g.cycle();
     if(k==='reload')g.reload();
     if(k==='jump')g.jump();
@@ -333,12 +359,13 @@ function advance(dt){
  if(control.tap)tapUntil=g.time+.074;
  const prev=g.score.casts;
  const inputs={mx,mz,fire:control.fire||tapUntil>g.time||keys.has('KeyV'),aim:control.aim,run:keys.has('ShiftLeft')||keys.has('ShiftRight'),lean:(keys.has('KeyE')?1:0)-(keys.has('KeyQ')?1:0),touch:control.touch};
- control.tap=false;g.advance(dt,inputs);if(g.score.casts!==prev||g.p.swap||g.p.reload)tapUntil=0
+ control.tap=false;control.board=keys.has('KeyN');if(multi.playing)multi.update(dt,inputs);else g.advance(dt,inputs);if(g.score.casts!==prev||g.p.swap||g.p.reload)tapUntil=0
 }
 function frame(now){
  requestAnimationFrame(frame);
  let raw=Math.max(0,(now-lastTime)/1000),dt=Math.min(.0833,raw);lastTime=now;
  if(document.hidden)return;
+ if(multi.playing&&mode!=='play')multi.update(dt,{});
  if(mode==='menu'||mode==='panel'&&fromMenu){
   if(now-lastCover>=31){cover.draw(Math.min(.065,(now-lastCover)/1000));lastCover=now}
  }else if(mode==='gallery'){
@@ -375,7 +402,7 @@ async function init(){
   ready=true;
   $('#loading').hidden=true;
   const q=pending;pending=null;if(q)q();
-  if(__DEBUG__)window.lab={get g(){return g},get state(){return {mode,page,ready}},stage,editor,settings,control,audio,overlay,act,go:play,frame:advance};
+  if(__DEBUG__)window.lab={get g(){return g},get state(){return {mode,page,ready}},stage,editor,settings,control,audio,overlay,multi,act,go:play,frame:advance};
  }catch(e){
   console.error(e);pending=null;$('#loading').hidden=true;
   fail='无法启动三维画面，请在支持 WebGL 2 的浏览器中打开并启用图形加速。';

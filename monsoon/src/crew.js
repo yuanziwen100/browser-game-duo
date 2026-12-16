@@ -188,6 +188,15 @@ export function animate(b,e,t){
 }
 export function crew(scene,m){
  const textures=outfits(m),templates=new Map(),figures=new Map();
+ const teamMaterials=['vec3(.36,.83,1.17)','vec3(1.31,.59,.321)'].map(color=>{
+  const mat=textures.surface.clone()
+  mat.onBeforeCompile=shader=>{
+   textures.surface.onBeforeCompile(shader)
+   shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>', 'if(garmentUV.x>=.25 || garmentUV.y>=.25){outgoingLight *= '+color+';}\n#include <opaque_fragment>')
+  }
+  mat.customProgramCacheKey=()=>color
+  return mat
+ })
  function study(kind){
   const o=model(textures,kind,false,true);
   return {o,b:assemble(o),surface:o.material}
@@ -221,6 +230,18 @@ export function crew(scene,m){
    o.scale.setScalar(e.kind===3?1.096:e.kind===2?1.045:1);
    sh.scale.set(1+fall*.61,1+fall*.57,1);cast.visible=delta<.81;
    animate(b,e,t);
+   if(e.player){
+    o.material=teamMaterials[e.team]
+    if(!e.dead){
+     b.chest.rotation.z+=e.lean*.47
+     b.head.rotation.z-=e.lean*.17
+     b.pelvis.position.x-=e.lean*.078
+     if(e.climbing>0){
+      b.arms.rotation.x-=.87*e.climbing
+      b.chest.rotation.x+=.18*e.climbing
+     }
+    }
+   }
    f.visible=e.flash>0&&!e.dead;hit.visible=e.stun>.10;
    if(f.visible){
     f.material.opacity=clamp(e.flash/.091);b.arms.updateWorldMatrix(true,false);

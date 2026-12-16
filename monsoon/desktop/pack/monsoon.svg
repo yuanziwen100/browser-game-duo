@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="1024" viewBox="0 0 1024 1024">
+ <defs>
+  <path id="tile" d="M402 100H622C748 100 809 100 866 157S924 275 924 402V622C924 748 924 809 867 866S749 924 622 924H402C276 924 215 924 158 867S100 749 100 622V402C100 276 100 215 157 158S275 100 402 100Z"/>
+  <clipPath id="safe"><use xlink:href="#tile"/></clipPath>
+  <linearGradient id="storm" x2=".65" y2="1">
+   <stop stop-color="#101f23"/><stop offset=".31" stop-color="#314d4c"/><stop offset=".58" stop-color="#143537"/><stop offset=".87" stop-color="#041c21"/><stop offset="1" stop-color="#12302f"/>
+  </linearGradient>
+  <radialGradient id="cloud" cx=".62" cy=".16" r=".65">
+   <stop stop-color="#f8d99b" stop-opacity=".65"/><stop offset=".56" stop-color="#74bda6" stop-opacity=".22"/><stop offset="1" stop-color="#638e72" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="rim" x2=".12" y2="1">
+   <stop stop-color="#c1e6da"/><stop offset=".44" stop-color="#489797"/><stop offset=".79" stop-color="#072d31"/><stop offset="1" stop-color="#3a5352"/>
+  </linearGradient>
+  <linearGradient id="type" x2=".14" y2="1">
+   <stop stop-color="#ffffff"/><stop offset=".55" stop-color="#f1f8ee"/><stop offset=".90" stop-color="#ccddd2"/><stop offset="1" stop-color="#91bcb3"/>
+  </linearGradient>
+  <linearGradient id="signal" x2=".35" y2="1">
+   <stop stop-color="#f3ff49"/><stop offset=".64" stop-color="#ccfc09"/><stop offset="1" stop-color="#8bd807"/>
+  </linearGradient>
+  <pattern id="water" width="164" height="236" patternUnits="userSpaceOnUse" patternTransform="rotate(23)">
+   <path d="M10 -14v95 M10 177v72 M54 70v77 M99 155v70 M139 -19v66 M139 209v44" stroke="#f9ffeb" stroke-width="2.7" opacity=".44"/>
+   <path d="M33 27v48 M150 77v125 M88 40v67 M18 115v44 M75 155v70" stroke="#c7ead3" stroke-width="1.6" opacity=".26"/>
+  </pattern>
+  <path id="frond" d="M0 0Q142 -82 384 14Q312 -30 261 -40L302 -43L234 -51L266 -58L198 -57L217 -67L152 -56L180 -70L120 -56L126 -64L87 -51L91 -56Q28 -39 0 0 M0 0Q130 -46 342 64L319 37L387 72L369 47L431 82Q393 38 331 16L355 34L282 3L298 19L210 -21L231 -6L148 -30L165 -20Q73 -26 0 0"/>
+  <g id="palm" fill="#051c1d">
+   <use xlink:href="#frond" transform="rotate(1) scale(.92)"/>
+   <use xlink:href="#frond" transform="rotate(26) scale(.86 .88)"/>
+   <use xlink:href="#frond" transform="rotate(59) scale(1.00 .9)"/>
+   <use xlink:href="#frond" transform="rotate(83) scale(.82)"/>
+   <use xlink:href="#frond" transform="rotate(-27) scale(.96 .72)"/>
+  </g>
+  <path id="rain" d="M247 254H755L737 328H527L516 380H726L655 710L605 755H484L500 681H573L622 453H501L443 726H350L408 453H286L227 733L131 773L215 380H423L434 328H229ZM306 476L386 498L370 565L291 541ZM279 592L360 614L344 672L264 648ZM521 476L601 498L585 565L506 541ZM496 592L576 614L560 665L481 643Z" transform="translate(55 -8)"/>
+  <path id="bars" transform="translate(83 7) scale(.9 1)" d="M738 527H803L730 696L704 707H725L703 758H632ZM824 527H883L780 758H720Z"/>
+  <clipPath id="letter"><use xlink:href="#rain"/></clipPath>
+ </defs>
+ <use xlink:href="#tile" fill="#0a1316" transform="translate(0 15)" opacity=".24"/>
+ <use xlink:href="#tile" fill="#0a1316" transform="translate(0 7)" opacity=".45"/>
+ <g clip-path="url(#safe)">
+  <use xlink:href="#tile" fill="url(#storm)"/><use xlink:href="#tile" fill="url(#cloud)"/>
+  <use xlink:href="#palm" transform="translate(52 200) rotate(-2)" opacity=".85"/>
+  <use xlink:href="#palm" transform="translate(928 119) scale(-1.05 .96) rotate(7)" opacity=".94"/>
+  <path d="M68 671L199 569L292 597L426 565L523 592L671 558L765 596L906 459L968 503V943H32Z" fill="#0c2729" opacity=".43"/>
+  <use xlink:href="#tile" fill="url(#water)" opacity=".68"/>
+  <use xlink:href="#palm" transform="translate(102 967) scale(1.4 -1.13) rotate(6)"/>
+  <use xlink:href="#palm" transform="translate(956 845) scale(-1.1 -.74) rotate(-32)" opacity=".85"/>
+  <use xlink:href="#rain" transform="translate(-7 14)" fill="#021415" stroke="#021415" stroke-width="13" opacity=".71"/>
+  <use xlink:href="#rain" transform="translate(-3 7)" fill="#5a837c"/>
+  <use xlink:href="#rain" fill="url(#type)" stroke="#ffffff" stroke-width="2.6"/>
+  <g clip-path="url(#letter)" fill="#274840">
+   <path d="M260 260L378 243L309 260L340 256L261 275ZM772 275L805 270L743 283ZM255 496L336 480L272 497L294 493L263 502ZM712 399L784 391L756 402ZM462 540L505 534L491 542L472 545ZM506 710L566 702L542 710ZM380 598L504 580L491 587ZM564 859L727 612L736 710L577 798Z" opacity=".35"/>
+   <path d="M169 739L249 711L227 723L268 711L236 727L279 717L237 739L262 730L201 770L165 769ZM694 665L731 663L677 676L706 672L632 714L678 670Z" opacity=".5"/>
+  </g>
+  <use xlink:href="#bars" fill="#001b10" stroke="#082522" stroke-width="12" transform="translate(-5 9)"/>
+  <use xlink:href="#bars" fill="url(#signal)"/>
+  <use xlink:href="#tile" fill="none" stroke="url(#rim)" stroke-width="11" opacity=".73"/>
+ </g>
+</svg>

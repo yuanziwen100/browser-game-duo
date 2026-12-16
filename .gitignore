@@ -6,3 +6,10 @@ monsoon/blender/inputs/
 monsoon/blender/qa/
 monsoon/blender/views/
 monsoon/blender/build/*.blend*
+monsoon/dist/
+monsoon/tests/net/
+monsoon/tests/*.jpg
+monsoon/tests/*.png
+monsoon/tests/*.webm
+monsoon/tests/*.mp4
+monsoon/tests/*.log

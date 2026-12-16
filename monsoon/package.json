@@ -1,0 +1,23 @@
+{
+  "name": "monsoon-estuary",
+  "version": "1.4.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.cjs",
+    "build:debug": "node build.cjs --dev",
+    "test": "node tests/rules.mjs && node tests/traversal.mjs && node tests/sim.mjs && node tests/update130.mjs && node tests/rooms.mjs && node --test tests/lan.cjs tests/window.cjs",
+    "test:browser": "node build.cjs --dev && node tests/inputs.cjs && node tests/fallback.cjs && node tests/movement.cjs && node tests/path.cjs && node tests/escape.cjs && node build.cjs && node tests/gallery.cjs dist/monsoon.html && node tests/production.cjs",
+    "test:live": "node build.cjs --dev && node tests/realtime.cjs && node tests/fps.cjs",
+    "test:online": "node build.cjs --dev && node tests/network-ui.cjs && node tests/network-ui.cjs --story",
+    "test:lan": "node build.cjs --dev && node tests/network-ui.cjs --lan --full && node tests/network-ui.cjs --lan --story"
+  },
+  "dependencies": {
+    "peerjs": "1.5.5",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.11",
+    "playwright": "1.62.1"
+  }
+}

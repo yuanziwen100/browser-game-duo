@@ -1,0 +1,23 @@
+{
+  "name": "monsoon-bsp-viewer",
+  "version": "1.0.0",
+  "description": "雨幕行动 · 湄岚河口三维地图离线预览工具",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20.9.0" },
+  "scripts": {
+    "build": "node build.cjs --bsp ../build/cs_monsoon.bsp --assets ../package/cstrike --out preview.html",
+    "test": "node test.cjs --bsp ../build/cs_monsoon.bsp --html preview.html",
+    "test:browser": "npm test -- --browser"
+  },
+  "dependencies": {
+    "esbuild": "0.25.11",
+    "three": "0.180.0"
+  },
+  "optionalDependencies": {
+    "sharp": "0.35.5"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}

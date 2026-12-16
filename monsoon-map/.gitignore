@@ -1,0 +1,12 @@
+/build/
+/qa/
+/package/
+/art/
+/viewer/preview.html
+/tools/vhlt/bin/
+/tools/vhlt/src/
+/tools/vhlt/cache/
+/tools/vhlt/tmp/
+/tools/vhlt/logs/
+/tools/vhlt/licenses/
+node_modules/

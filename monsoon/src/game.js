@@ -96,13 +96,16 @@ export class Mission{
  }
  nearby(){
   let p=this.p,near=null,range=2.62;if(p.climb)return null;
+  const relay=this.net?.beacon;
+  if(relay&&planar(p,relay)<2.64&&Math.abs(p.y)<1.7&&clear(this.eye,v3(relay.x,1.08,relay.z),.25))
+   return {kind:'relay',o:relay,d:planar(p,relay)};
   const consider=(o,kind,id,y)=>{
    const d=planar(p,o);if(d>range||abs(p.y)>1.7)return;
    if(!clear(this.eye,v3(o.x,y,o.z),.36,kind==='loot'?'loot':'station'))return;
    near={kind,id,o,d};range=d
   };
   mods.forEach((m,i)=>{if(!this.owned[i])consider(m,'loot',i,.68)});
-  stations.forEach((s,i)=>{if(!this.flags[i])consider(s,'station',i,1.17)});
+  if(!this.net?.beacon)stations.forEach((s,i)=>{if(!this.flags[i])consider(s,'station',i,1.17)});
   if(this.phase===2)consider(gate,'gate',0,1.53);
   return near
  }
@@ -202,7 +205,7 @@ export class Mission{
   const a=this.eye,d=facing(yaw,pitch);
   const info={};let distance=worldRay(a.x,a.y,a.z,d.x,d.y,d.z,111,'',info),target=null,critical=false;
   for(const e of this.foes){
-   if(e.dead)continue;
+   if(e.dead||e.friendly||e.protected)continue;
    let x=e.x-a.x,z=e.z-a.z,depth=x*d.x+z*d.z;
    if(depth<-.15||depth>distance+.5||abs(x*d.z-z*d.x)>.61)continue;
    let scale=e.big?1.096:e.kind===2?1.045:1;
@@ -210,7 +213,7 @@ export class Mission{
    const pad=min(.198,.0046*depth)*this.lvl.aim*assist+.017;
    // Small overlapping volumes follow the animation, including a lowered stance.
    for(let [h,r,head] of [[1.596,.145,true],[1.377,.228,false],[1.16,.228,false],[.941,.201,false],[.724,.196,false],[.52,.196,false],[.32,.186,false],[.144,.176,false]]){
-    let y=(h-(crouch+breath)*min(1,h/.96))*scale-a.y,t=depth+y*d.y;
+    let y=(e.y||0)+(h-(crouch+breath)*min(1,h/.96))*scale-a.y,t=depth+y*d.y;
     let R=r*scale+pad;
     if(t<0||t-R>distance)continue;
     let lateral=max(0,x*x+y*y+z*z-t*t);
@@ -374,7 +377,7 @@ export class Mission{
   this.enemyShot(e,d);e.burst--;
   e.cd=e.burst>0?.126+this.rng()*.031:((e.big?1.19:e.kind===2?1.93:2.24)+this.rng()*.76)*this.lvl.delay
  }
- step(dt,input={}){
+ stepPlayer(dt,input={}){
   if(this.state!=='live')return;
   this.time+=dt;const p=this.p;
   for(let key of ['cd','safe','hurt','jump','land','settle'])p[key]=max(0,p[key]-dt);
@@ -397,8 +400,12 @@ export class Mission{
   p.liftV+=(-p.lift*314-p.liftV*33)*dt;p.sideV+=(-p.side*378-p.sideV*31)*dt;
   p.lift=clamp(p.lift+p.liftV*dt,-.004,.055);p.side=clamp(p.side+p.sideV*dt,-.023,.023);
   if(input.fire&&!p.climb&&!p.settle)this.fire(input);
+ }
+ step(dt,input={}){
+  if(this.state!=='live')return;
+  this.stepPlayer(dt,input);
   this.navTime-=dt;
-  if(this.navTime<=0){this.navTime=.282;this.path.refresh(p.x,p.z)}
+  if(this.navTime<=0){this.navTime=.282;this.path.refresh(this.p.x,this.p.z)}
   for(let e of this.foes){this.updateFoe(e,dt);if(this.state!=='live')break}
  }
  advance(dt,input={}){

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#12201d">
+<meta name="description" content="雨幕行动 · 湄岚河口的离线三维地图预览，可在码头、木屋、北仓与空中自由切换视角。">
+<title>湄岚河口 · 雨幕行动三维地图</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23ddfd62' d='M1 4h10L3 36H0zm13 0h10l-8 32H6zm13 0h10l-8 32H19z'/%3E%3C/svg%3E">
+<style>/*STYLE*/</style>
+</head>
+<body>
+<main id="map">
+  <canvas id="world" aria-label="湄岚河口三维地图，可拖动环视"></canvas>
+  <div id="screen" aria-hidden="true"></div>
+  <div id="hud">
+    <header>
+      <div class="identity">
+        <div class="series"><svg viewBox="0 0 32 18" aria-hidden="true"><path fill="currentColor" d="M6 1h7L7 17H0zm9.5 0H22l-6 16H9.5zm9 0H31l-6 16h-6.5z"/></svg>雨幕行动<span></span>三维地图预览</div>
+        <h1>湄岚河口</h1>
+      </div>
+      <div id="heading" aria-hidden="true"><canvas id="compass" width="780" height="108"></canvas><i></i></div>
+      <div class="controls">
+        <button id="sound" title="开启环境音" aria-label="开启环境音" aria-pressed="false" hidden>
+          <svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="off" d="m16.5 10 4.5 4.5M21 10l-4.5 4.5"/><path class="on" d="M16 8.5a5 5 0 0 1 0 7M19 5.5a9 9 0 0 1 0 13"/></svg>
+        </button>
+        <button id="expand" aria-label="全屏" title="全屏（F）" aria-pressed="false"><svg viewBox="0 0 24 24">
+          <path class="off" d="M9 4H4v5m11-5h5v5m0 6v5h-5M4 15v5h5"/><path class="on" d="M4 9h5V4m11 5h-5V4M4 15h5v5m11-5h-5v5"/></svg>
+        </button>
+        <button id="collapse" title="隐藏界面（H）" aria-label="隐藏界面">
+          <svg viewBox="0 0 24 24"><path d="M2 12q10-15 20 0-10 15-20 0Z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+    </header>
+    <aside id="touch" aria-label="触屏移动">
+      <div id="stick"><span></span><b></b></div>
+      <div id="lift">
+        <button data-axis="1" aria-label="上升"><svg viewBox="0 0 24 24"><path d="m6 14 6-6 6 6"/></svg></button>
+        <button data-axis="-1" aria-label="下降"><svg viewBox="0 0 24 24"><path d="m6 10 6 6 6-6"/></svg></button>
+      </div>
+    </aside>
+    <footer>
+      <nav aria-label="选择视角">
+        <button data-view="0"><small>01</small>南码头</button>
+        <button data-view="1"><small>02</small>木屋</button>
+        <button data-view="2"><small>03</small>北仓</button>
+        <button data-view="3"><small>04</small>鸟瞰</button>
+        <button data-view="4"><small>05</small>主街</button>
+      </nav>
+      <div class="hint">
+        <span><svg viewBox="0 0 18 20"><rect x="3.5" y="1.5" width="11" height="17" rx="5.5"/><path d="M9 5v3"/></svg>拖动环视</span>
+        <span><kbd>WASD</kbd>飞行</span><span><kbd>Q / E</kbd>升降</span><span><kbd>Shift</kbd>加速</span>
+      </div>
+      <div class="touchHint">左侧移动　·　拖动环视　·　右侧升降</div>
+    </footer>
+  </div>
+  <button id="reveal" aria-label="显示界面" title="显示界面（H）" hidden>
+    <svg viewBox="0 0 24 24"><path d="M4 4l16 16M3 12q2-3.5 4-4.8m3.5-1.7Q17 4.5 22 12q-1.5 2.3-3.6 4M2 12q5.5 8 13.6 5.5M9 9.5a4 4 0 0 0 5.5 5.5"/></svg>
+  </button>
+  <div id="loading" role="status"><div><i></i><strong>湄岚河口</strong><p id="progress">正在加载三维地图</p></div></div>
+</main>
+<script>/*SCENE*/</script>
+<script>/*JS*/</script>
+</body>
+</html>

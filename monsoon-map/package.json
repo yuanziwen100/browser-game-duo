@@ -1,0 +1,22 @@
+{
+  "name": "monsoon-map",
+  "version": "1.4.0",
+  "private": true,
+  "description": "雨幕行动 · 湄岚河口地图制作、编译和预览",
+  "engines": { "node": ">=22.12.0" },
+  "scripts": {
+    "generate": "node src/art.cjs && node src/map.cjs full && node src/overview.cjs && node src/atmosphere.cjs",
+    "tools": "bash tools/vhlt/build.sh",
+    "compile": "bash run.sh full final",
+    "package": "node src/bundle.cjs",
+    "tour": "node viewer/build.cjs --bsp build/cs_monsoon.bsp --assets package/cstrike --out build/monsoon-estuary.html",
+    "test": "node viewer/test.cjs --bsp build/cs_monsoon.bsp --html build/monsoon-estuary.html",
+    "build": "npm run generate && npm run compile && npm run package && npm run tour && npm test"
+  },
+  "dependencies": {
+    "sharp": "0.35.5",
+    "esbuild": "0.25.11",
+    "three": "0.180.0"
+  },
+  "devDependencies": { "playwright": "1.62.1" }
+}

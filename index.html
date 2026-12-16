@@ -57,6 +57,11 @@ footer svg{width:16px;height:16px}
 @media(max-width:710px){.wrap{width:min(90%,525px)}main{grid-template-columns:1fr;gap:46px;margin:30px 0 37px}.caption{margin:17px 0 9px;font-size:13px}.caption span{font-size:12px}.actions{margin-top:17px;gap:21px}.button{font-size:15px;padding:14px 25px}.download span{display:inline}.tools{gap:14px}.tools a:last-child{padding:8px 11px;font-size:13px}.tools a:first-child{font-size:12px;gap:3px}.tools a:first-child svg{width:13px}header{gap:8px}.brand{gap:9px}.brand img{width:45px;height:45px}h1{font-size:20px}.brand span{font-size:9px}.shot{border-radius:11px}.caption i{flex:1}footer{align-items:flex-start;flex-direction:column}}
 @media(max-width:370px){.tools a:first-child span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.tools{gap:9px}.tools a:last-child{font-size:12px;padding:8px;gap:4px}.actions{gap:14px}.download span{display:none}.brand img{width:37px;height:37px}h1{font-size:18px}.brand span{font-size:8px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}.shot:hover img{transform:none}}
+.editions{border-top:1px solid var(--line);padding:18px 0;display:flex;gap:10px 25px;align-items:center;justify-content:flex-start;flex-wrap:wrap;font-size:14px;line-height:1.7}
+.editions b{font-size:15px;margin-right:auto}
+.editions a{font-weight:620;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line);white-space:nowrap}
+.editions a:hover{color:#72612a;text-decoration-color:currentColor}
+@media(max-width:900px){.editions b{width:100%}.editions{gap:7px 17px;font-size:13px}}
 </style>
 </head>
 <body>
@@ -106,15 +111,23 @@ footer svg{width:16px;height:16px}
  </article>
  <article class="monsoon">
   <a class="shot" href="monsoon/" aria-label="试玩雨幕行动"><img src="monsoon/preview.jpg" alt="《雨幕行动》实机画面，暮色中的湄岚河口，雨林木屋间亮起灯火"></a>
-  <div class="caption"><span>04</span>雨林战术<i></i></div>
+  <div class="caption"><span>04</span>雨林战术 · 1–10 人<i></i></div>
   <h2><a href="monsoon/">雨幕行动<span lang="en">MONSOON</span></a></h2>
-  <p>穿过雨林营地，带着情报撤回码头。</p>
+  <p>组队取回情报，或分队争夺信标。</p>
   <div class="actions">
    <a class="button" href="monsoon/" aria-label="在线试玩雨幕行动"><svg aria-hidden="true"><use href="#play"/></svg>潜入河口</a>
-   <a class="download" href="monsoon/index.html" download="雨幕行动-湄岚河口.html" aria-label="下载雨幕行动离线版"><svg aria-hidden="true"><use href="#down"/></svg>下载离线版 <span>18.3 MB</span></a>
+   <a class="download" href="monsoon/index.html" download="雨幕行动-湄岚河口.html" aria-label="下载雨幕行动离线版"><svg aria-hidden="true"><use href="#down"/></svg>下载离线版 <span>18.6 MB</span></a>
   </div>
  </article>
 </main>
+<nav class="editions" aria-label="雨幕行动桌面版与地图">
+ <b>雨幕行动　/　联机版 1.4</b>
+ <a href="https://github.com/yuanziwen100/browser-game-duo/releases/download/v1.4.0/monsoon-mac-arm64.zip">Mac · Apple 芯片</a>
+ <a href="https://github.com/yuanziwen100/browser-game-duo/releases/download/v1.4.0/monsoon-mac-x64.zip">Mac · Intel</a>
+ <a href="https://github.com/yuanziwen100/browser-game-duo/releases/download/v1.4.0/monsoon-win-x64.exe">Windows</a>
+ <a href="monsoon/estuary/">地图漫游</a>
+ <a href="https://github.com/yuanziwen100/browser-game-duo/releases/tag/v1.4.0">地图与插件</a>
+</nav>
 <footer><span>四款游戏都能直接在浏览器里玩，手机建议横屏。下载后双击打开即可离线游玩。</span><a href="https://github.com/yuanziwen100/browser-game-duo#readme">查看玩法与按键<svg aria-hidden="true"><use href="#arrow"/></svg></a></footer>
 </div>
 </body>
