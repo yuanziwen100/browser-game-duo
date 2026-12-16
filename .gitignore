@@ -1,3 +1,8 @@
 node_modules/
 .DS_Store
 npm-debug.log*
+__pycache__/
+monsoon/blender/inputs/
+monsoon/blender/qa/
+monsoon/blender/views/
+monsoon/blender/build/*.blend*

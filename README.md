@@ -1,14 +1,31 @@
 # 潮间游戏厅 · Tide Arcade
 
-[**打开游戏厅**](https://yuanziwen100.github.io/browser-game-duo/)　·　[下载三款游戏的离线包](https://github.com/yuanziwen100/browser-game-duo/releases/latest/download/tide-arcade.zip)
+[**打开游戏厅**](https://yuanziwen100.github.io/browser-game-duo/)　·　[下载四款游戏的离线包](https://github.com/yuanziwen100/browser-game-duo/releases/latest/download/tide-arcade.zip)
 
-沿着潮汐港的赛道跑一圈，在海边种一片菜园，或前往雪山重启失联的观测站。点击实机截图就能玩。
+沿着潮汐港的赛道跑一圈，在海边种一片菜园，去雪山重启失联的观测站，或深入雨林里的湄岚河口。点击实机截图就能玩。
 
-| [逆潮 · RIFTLINE](https://yuanziwen100.github.io/browser-game-duo/riftline/) | [小满湾 · XIAOMAN BAY](https://yuanziwen100.github.io/browser-game-duo/xiaoman-bay/) | [蚀光 · UMBRA](https://yuanziwen100.github.io/browser-game-duo/umbra/) |
-| :-- | :-- | :-- |
-| [![逆潮单圈竞速](riftline/preview.jpg)](https://yuanziwen100.github.io/browser-game-duo/riftline/) | [![小满湾海滨农场](xiaoman-bay/preview.jpg)](https://yuanziwen100.github.io/browser-game-duo/xiaoman-bay/) | [![蚀光雪线观测站](umbra/preview.jpg)](https://yuanziwen100.github.io/browser-game-duo/umbra/) |
-| 和五名对手争夺单圈冠军。 | 种菜、赶海，点亮灯塔花会。 | 收集配件，击散蚀心并撤离。 |
-| [开始比赛](https://yuanziwen100.github.io/browser-game-duo/riftline/) · [离线版](https://github.com/yuanziwen100/browser-game-duo/releases/latest/download/riftline.html) · [源码](riftline/) | [进入农场](https://yuanziwen100.github.io/browser-game-duo/xiaoman-bay/) · [离线版](https://github.com/yuanziwen100/browser-game-duo/releases/latest/download/xiaoman-bay.html) · [源码](xiaoman-bay/) | [进入行动](https://yuanziwen100.github.io/browser-game-duo/umbra/) · [离线版](https://github.com/yuanziwen100/browser-game-duo/releases/latest/download/umbra.html) · [源码](umbra/) |
+| [逆潮 · RIFTLINE](https://yuanziwen100.github.io/browser-game-duo/riftline/) | [小满湾 · XIAOMAN BAY](https://yuanziwen100.github.io/browser-game-duo/xiaoman-bay/) |
+| :-- | :-- |
+| [![逆潮单圈竞速](riftline/preview.jpg)](https://yuanziwen100.github.io/browser-game-duo/riftline/) | [![小满湾海滨农场](xiaoman-bay/preview.jpg)](https://yuanziwen100.github.io/browser-game-duo/xiaoman-bay/) |
+| 和五名对手争夺单圈冠军。 | 种菜、赶海，点亮灯塔花会。 |
+| [开始比赛](https://yuanziwen100.github.io/browser-game-duo/riftline/) · [离线版](https://github.com/yuanziwen100/browser-game-duo/releases/latest/download/riftline.html) · [源码](riftline/) | [进入农场](https://yuanziwen100.github.io/browser-game-duo/xiaoman-bay/) · [离线版](https://github.com/yuanziwen100/browser-game-duo/releases/latest/download/xiaoman-bay.html) · [源码](xiaoman-bay/) |
+
+| [蚀光 · UMBRA](https://yuanziwen100.github.io/browser-game-duo/umbra/) | [雨幕行动 · MONSOON](https://yuanziwen100.github.io/browser-game-duo/monsoon/) |
+| :-- | :-- |
+| [![蚀光雪线观测站](umbra/preview.jpg)](https://yuanziwen100.github.io/browser-game-duo/umbra/) | [![雨幕行动湄岚河口](monsoon/preview.jpg)](https://yuanziwen100.github.io/browser-game-duo/monsoon/) |
+| 收集配件，击散蚀心并撤离。 | 穿过雨林营地，携情报撤离。 |
+| [进入行动](https://yuanziwen100.github.io/browser-game-duo/umbra/) · [离线版](https://github.com/yuanziwen100/browser-game-duo/releases/latest/download/umbra.html) · [源码](umbra/) | [潜入河口](https://yuanziwen100.github.io/browser-game-duo/monsoon/) · [离线版](https://github.com/yuanziwen100/browser-game-duo/releases/latest/download/monsoon.html) · [源码](monsoon/) |
+
+## 雨幕行动
+
+**[在线试玩](https://yuanziwen100.github.io/browser-game-duo/monsoon/) · [下载单文件版](https://github.com/yuanziwen100/browser-game-duo/releases/latest/download/monsoon.html) · [观看 31 秒实机演示](https://github.com/yuanziwen100/browser-game-duo/releases/download/v1.2.0/monsoon-field.mp4) · [下载 Blender 人物工程](https://github.com/yuanziwen100/browser-game-duo/releases/download/v1.2.0/monsoon-characters.blend)**
+
+在河岸木屋与北侧仓库各取一份转运记录，次序由你决定。完成任务后，回到南侧码头撤离。点主菜单的「人物」，拖动旋转四名角色，切到「灰模」可以去掉颜色看五官和衣装的立体结构。
+
+- 按住 **Q / E** 左右探头，靠近沙袋、箱子或黄色梯子按 **空格** 翻越或攀爬。
+- 按 **F** 互动，按 **M** 看地图，按 **P** 暂停。按 **H** 查看完整操作。
+
+[人物制作、关卡和操作说明](monsoon/)
 
 ## 蚀光
 
@@ -40,13 +57,13 @@
 
 ## 离线游玩
 
-下载单款游戏后，直接用浏览器打开对应的 HTML 文件。下载三款合集后，先解压，再双击其中一个游戏文件。画面和声音都包含在游戏文件里，无需安装或联网。手机建议横屏。《逆潮》和《蚀光》需要浏览器支持硬件加速，画面不流畅时可在设置中选择「流畅」。
+下载单款游戏后，直接用浏览器打开对应的 HTML 文件。下载四款合集后，先解压，再双击其中一个游戏文件。画面和声音都包含在游戏文件里，无需安装或联网。手机建议横屏。《逆潮》《蚀光》和《雨幕行动》需要浏览器支持硬件加速，画面不流畅时可在设置中选择「流畅」。
 
 ## 源码与测试
 
 每款游戏占一个目录。目录中的 `index.html` 是可以直接玩的版本，`src/` 放可编辑源码，`preview.jpg` 是实机截图。仓库根目录的 `index.html` 是游戏选择页。
 
-如需修改游戏，请安装 Node.js 18 或更新版本，在仓库根目录运行以下命令。它们依次安装依赖、运行玩法测试、重新生成三款游戏的单文件版本。
+如需修改游戏，请安装 Node.js 18 或更新版本，在仓库根目录运行以下命令。它们依次安装依赖、运行玩法测试、重新生成四款游戏的单文件版本。
 
 ```sh
 npm ci
@@ -54,4 +71,4 @@ npm test
 npm run build
 ```
 
-《逆潮》和《蚀光》使用 [Three.js](https://threejs.org/) 绘制三维场景，[许可声明](riftline/src/THREE-LICENSE.txt)随游戏保留。《小满湾》使用浏览器自带的二维画布绘制。游戏音效由浏览器实时合成。《蚀光》的无线电播报取决于设备有没有本地中文语音，开场字幕和任务提示始终可用。
+《逆潮》《蚀光》和《雨幕行动》使用 [Three.js](https://threejs.org/) 绘制三维场景，[许可声明](riftline/src/THREE-LICENSE.txt)随游戏保留。《小满湾》使用浏览器自带的二维画布绘制。《雨幕行动》的中文无线电已预先合成并随游戏打包。《蚀光》的无线电播报取决于设备有没有本地中文语音，开场字幕和任务提示始终可用。

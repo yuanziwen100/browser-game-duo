@@ -1,3 +1,6 @@
 */index.html linguist-generated=true
 *.webp binary
 *.jpg binary
+*.mp3 binary
+*.gz binary
+monsoon/index.html -whitespace

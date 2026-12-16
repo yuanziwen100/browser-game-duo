@@ -58,19 +58,28 @@ async function farming() {
   publish('xiaoman-bay', html);
 }
 
-async function observatory() {
-  const dir = path.join(root, 'umbra');
+async function expedition(name) {
+  const dir = path.join(root, name);
   const assets = path.join(dir, 'art');
   const art = Object.fromEntries(fs.readdirSync(assets)
     .filter(file => file.endsWith('.webp')).sort()
     .map(file => [path.basename(file, '.webp'), dataURL(path.join(assets, file), 'webp')]));
+  if (name === 'monsoon') {
+    const models = path.join(dir, 'blender/build/people.bin.gz');
+    art.people = fs.readFileSync(models).toString('base64');
+    const audio = path.join(dir, 'audio');
+    for (const file of fs.readdirSync(audio).filter(k => /^call(?:[3-9]|10)\.mp3$/.test(k)).sort()) {
+      art[path.basename(file, '.mp3')] = 'data:audio/mpeg;base64,' +
+        fs.readFileSync(path.join(audio, file)).toString('base64');
+    }
+  }
   const js = await bundle(dir, 'src/app.js', { define: { __DEBUG__: 'false' } });
   const license = read(path.join(dir, 'THREE-LICENSE.txt'));
   const html = read(path.join(dir, 'src/shell.html'))
     .replace('/*STYLE*/', () => read(path.join(dir, 'src/app.css')))
     .replace('/*CODE*/', () => 'const ART=' + JSON.stringify(art) + ';\n' +
       script(js) + '\n/*' + license + '*/');
-  publish('umbra', html);
+  publish(name, html);
 }
 
-await Promise.all([racing(), farming(), observatory()]);
+await Promise.all([racing(), farming(), expedition('umbra'), expedition('monsoon')]);

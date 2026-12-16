@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>潮间游戏厅 · 逆潮、小满湾与蚀光</title>
+<title>潮间游戏厅 · 逆潮、小满湾、蚀光与雨幕行动</title>
 <meta name="theme-color" content="#f8f7f2">
-<meta name="description" content="在潮汐港竞速、到小满湾种地，或前往雪山重启观测站。三款可以直接在浏览器里玩的小游戏，也能下载后离线打开。">
+<meta name="description" content="在潮汐港竞速、到小满湾种地、登雪山探险，或深入雨林河口。四款可以直接在浏览器里玩的小游戏，也能下载后离线打开。">
 <link rel="icon" href="tide.svg" type="image/svg+xml">
 <style>
 *{box-sizing:border-box}
@@ -25,9 +25,9 @@ h1{font-size:clamp(22px,2.1vw,32px);line-height:1.2;letter-spacing:.025em;font-w
 .tools a:last-child{border:1px solid #bfc4c5;border-radius:999px;padding:10px 17px}
 .tools svg,.download svg,.button svg{width:18px;height:18px;flex-shrink:0}
 svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(19px,1.9vw,32px);margin:clamp(32px,6.8vh,78px) 0 clamp(32px,6vh,67px)}
+main{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(19px,1.9vw,32px);margin:clamp(32px,6.8vh,78px) 0 clamp(32px,6vh,67px)}
 article{min-width:0;--accent:#c03b10}
-article.farm{--accent:#12725a}article.umbra{--accent:#3859ab}
+article.farm{--accent:#12725a}article.umbra{--accent:#3859ab}article.monsoon{--accent:#72612a}
 .shot{display:block;position:relative;overflow:hidden;border-radius:15px;background:#d8e3da;box-shadow:0 1px 0 #16233112}
 .shot img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;transition:transform .55s cubic-bezier(.22,.65,.29,1)}
 .caption{margin:25px 0 13px;gap:13px;color:var(--accent);font-weight:700;font-size:14px;letter-spacing:.07em}
@@ -45,7 +45,10 @@ footer{border-top:1px solid var(--line);padding-top:19px;justify-content:space-b
 footer a{display:inline-flex;align-items:center;gap:5px;font-weight:650;white-space:nowrap}
 footer svg{width:16px;height:16px}
 @media(hover:hover){.shot:hover img{transform:scale(1.035)}.button:hover{background:var(--accent)}.tools a:hover,.download:hover,footer a:hover,h2 a:hover{color:var(--accent,#145f90);text-decoration:underline;text-underline-offset:5px}}
-@media(min-width:711px) and (max-width:1110px){.actions{gap:13px}.download span{display:none}.button{padding:13px 19px}article p{font-size:14px}.caption{margin-top:19px}}
+@media(min-width:1240px){.actions{gap:clamp(14px,1.45vw,25px)}.button{padding:14px clamp(18px,1.45vw,25px);gap:9px}.download{gap:6px}h2{font-size:clamp(30px,2.5vw,40px)}h2 span{margin-left:12px;font-size:11px;letter-spacing:.13em}}
+@media(min-width:1240px) and (max-width:1429px){.download span{display:none}}
+@media(min-width:950px) and (max-width:1239px){.wrap{max-width:980px}main{grid-template-columns:repeat(2,minmax(0,1fr));gap:42px 28px;margin:40px 0}.actions{margin-top:17px}.caption{margin-top:20px}}
+@media(min-width:711px) and (max-width:949px){.actions{gap:13px}.download span{display:none}.button{padding:13px 19px}article p{font-size:14px}.caption{margin-top:19px}}
 @media(min-width:711px) and (max-width:949px){
   .wrap{max-width:772px}main{grid-template-columns:1fr;gap:30px}article{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);grid-template-rows:auto auto auto 1fr;column-gap:25px;align-items:center}
   .shot{grid-row:1/5}.caption{margin:1px 0 8px}article p{margin-top:7px}.actions{margin-top:14px}
@@ -101,8 +104,18 @@ footer svg{width:16px;height:16px}
    <a class="download" href="umbra/index.html" download="蚀光-雪线观测站.html" aria-label="下载蚀光离线版"><svg aria-hidden="true"><use href="#down"/></svg>下载离线版 <span>3.5 MB</span></a>
   </div>
  </article>
+ <article class="monsoon">
+  <a class="shot" href="monsoon/" aria-label="试玩雨幕行动"><img src="monsoon/preview.jpg" alt="《雨幕行动》实机画面，暮色中的湄岚河口，雨林木屋间亮起灯火"></a>
+  <div class="caption"><span>04</span>雨林战术<i></i></div>
+  <h2><a href="monsoon/">雨幕行动<span lang="en">MONSOON</span></a></h2>
+  <p>穿过雨林营地，带着情报撤回码头。</p>
+  <div class="actions">
+   <a class="button" href="monsoon/" aria-label="在线试玩雨幕行动"><svg aria-hidden="true"><use href="#play"/></svg>潜入河口</a>
+   <a class="download" href="monsoon/index.html" download="雨幕行动-湄岚河口.html" aria-label="下载雨幕行动离线版"><svg aria-hidden="true"><use href="#down"/></svg>下载离线版 <span>18.3 MB</span></a>
+  </div>
+ </article>
 </main>
-<footer><span>三款游戏都能直接在浏览器里玩，手机建议横屏。下载后双击打开即可离线游玩。</span><a href="https://github.com/yuanziwen100/browser-game-duo#readme">查看玩法与按键<svg aria-hidden="true"><use href="#arrow"/></svg></a></footer>
+<footer><span>四款游戏都能直接在浏览器里玩，手机建议横屏。下载后双击打开即可离线游玩。</span><a href="https://github.com/yuanziwen100/browser-game-duo#readme">查看玩法与按键<svg aria-hidden="true"><use href="#arrow"/></svg></a></footer>
 </div>
 </body>
 </html>
