@@ -1,16 +1,17 @@
 {
   "name": "monsoon-estuary",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "node build.cjs",
     "build:debug": "node build.cjs --dev",
-    "test": "node tests/rules.mjs && node tests/traversal.mjs && node tests/sim.mjs && node tests/update130.mjs && node tests/rooms.mjs && node --test tests/lan.cjs tests/window.cjs",
+    "test": "node tests/rules.mjs && node tests/traversal.mjs && node tests/sim.mjs && node tests/update130.mjs && node tests/rooms.mjs && node tests/bomb.mjs && node tests/field.mjs && node tests/steps.mjs && node tests/drill.mjs && node --test tests/lan.cjs tests/window.cjs tests/startup.cjs tests/updates.cjs tests/installer.cjs",
     "test:browser": "node build.cjs --dev && node tests/inputs.cjs && node tests/fallback.cjs && node tests/movement.cjs && node tests/path.cjs && node tests/escape.cjs && node build.cjs && node tests/gallery.cjs dist/monsoon.html && node tests/production.cjs",
     "test:live": "node build.cjs --dev && node tests/realtime.cjs && node tests/fps.cjs",
-    "test:online": "node build.cjs --dev && node tests/network-ui.cjs && node tests/network-ui.cjs --story",
-    "test:lan": "node build.cjs --dev && node tests/network-ui.cjs --lan --full && node tests/network-ui.cjs --lan --story"
+    "test:online": "node build.cjs --dev && node tests/network-ui.cjs --bomb --full && node tests/network-ui.cjs && node tests/network-ui.cjs --story",
+    "test:lan": "node build.cjs --dev && node tests/network-ui.cjs --lan --bomb --full && node tests/network-ui.cjs --lan --full && node tests/network-ui.cjs --lan --story",
+    "test:field": "node build.cjs --dev && node build.cjs && node tests/steps.mjs --browser && node tests/field-ui.cjs && node tests/field-ui.cjs --prod && node tests/updates-ui.cjs"
   },
   "dependencies": {
     "peerjs": "1.5.5",

@@ -1,3 +1,4 @@
+import {portContent,drawPort} from './port-map.js';
 import {stations,mods,solids,gate,ladders} from './layout.js';
 import {planar,random} from './math.js';
 import {field} from './nav.js';
@@ -14,6 +15,7 @@ function missionBrief(g){
  return g.phase===2?(g.net?'两份情报已到手，洛昆已被击败。全队到南侧码头集合后登艇撤离。':'情报已到手，洛昆已被击败。回到南侧码头撤离。'):g.phase===1?'两份情报已到手。找到赤鹫军首领洛昆。':'夺取两份情报，先去木屋或仓库都可以。'
 }
 export function mapContent(g){
+ if(g.net?.core)return portContent();
  if(g.net?.mode==='relay'){
   const n=g.net;
   const scores=teams.map((name,i)=>'<div class="siteInfo" style="border-color:'+teamColors[i]+'"><b id="wins'+i+'" style="color:'+teamColors[i]+'">'+n.wins[i]+'</b><div><strong>'+name+'小队</strong><small>'+(n.team===i?'我方':'对方')+'</small></div></div>').join('');
@@ -63,6 +65,7 @@ function syncMapInfo(g,canvas){
 }
 let mapTick;
 export function drawMap(g){
+ if(g.net?.core)return drawPort(g);
  clearTimeout(mapTick);
  const canvas=document.querySelector('#route');if(!canvas)return;
  const c=canvas.getContext('2d'),r=random(3039),k=13.25;

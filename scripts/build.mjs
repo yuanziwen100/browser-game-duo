@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -60,31 +61,22 @@ async function farming() {
 
 async function expedition(name) {
   const dir = path.join(root, name);
+  if (name === 'monsoon') {
+    // Use the same resource boundaries and startup order as the desktop clients.
+    execFileSync(process.execPath, ['build.cjs'], { cwd: dir, stdio: 'inherit' });
+    publish(name, read(path.join(dir, 'dist/monsoon.html')));
+    return;
+  }
   const assets = path.join(dir, 'art');
   const art = Object.fromEntries(fs.readdirSync(assets)
     .filter(file => file.endsWith('.webp')).sort()
     .map(file => [path.basename(file, '.webp'), dataURL(path.join(assets, file), 'webp')]));
-  if (name === 'monsoon') {
-    const models = path.join(dir, 'blender/build/people.bin.gz');
-    art.people = fs.readFileSync(models).toString('base64');
-    const audio = path.join(dir, 'audio');
-    for (const file of fs.readdirSync(audio).filter(k => /^call(?:[3-9]|10)\.mp3$/.test(k)).sort()) {
-      art[path.basename(file, '.mp3')] = 'data:audio/mpeg;base64,' +
-        fs.readFileSync(path.join(audio, file)).toString('base64');
-    }
-  }
   const js = await bundle(dir, 'src/app.js', { define: { __DEBUG__: 'false' } });
-  const online = name === 'monsoon';
-  const room = online ? await bundle(dir, 'src/net/room-worker.js') : '';
-  const license = [read(path.join(dir, 'THREE-LICENSE.txt'))];
-  if (online) for (const file of ['PEERJS-LICENSES.txt', 'REGAMEDLL-LICENSE.txt']) {
-    license.push(read(path.join(dir, file)));
-  }
+  const license = read(path.join(dir, 'THREE-LICENSE.txt'));
   const html = read(path.join(dir, 'src/shell.html'))
     .replace('/*STYLE*/', () => read(path.join(dir, 'src/app.css')))
     .replace('/*CODE*/', () => 'const ART=' + JSON.stringify(art) + ';\n' +
-      (online ? 'const ROOM_SCRIPT=' + script(JSON.stringify(room)) + ';\n' : '') +
-      script(js) + '\n/*' + license.join('\n') + '*/');
+      script(js) + '\n/*' + license + '*/');
   publish(name, html);
 }
 

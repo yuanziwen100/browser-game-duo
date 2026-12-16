@@ -6,7 +6,15 @@ inline.push(['people',fs.readFileSync('blender/build/people.bin.gz').toString('b
 for(const k of fs.readdirSync('audio').sort().filter(x=>/^call(?:[3-9]|10)\.mp3$/.test(x)))inline.push([path.basename(k,'.mp3'),'data:audio/mpeg;base64,'+fs.readFileSync('audio/'+k).toString('base64')]);
 const js=esbuild.buildSync({entryPoints:['src/app.js'],bundle:true,format:'iife',write:false,target:'es2020',minify:!dev,legalComments:'none',define:{__DEBUG__:dev?'true':'false'}}).outputFiles[0].text;
 const worker=esbuild.buildSync({entryPoints:['src/net/room-worker.js'],bundle:true,format:'iife',write:false,target:'es2020',minify:!dev,legalComments:'none'}).outputFiles[0].text;
-const licenses=['node_modules/three/LICENSE','PEERJS-LICENSES.txt','REGAMEDLL-LICENSE.txt'].map(file=>fs.readFileSync(file,'utf8')).join('\n');
-const html=fs.readFileSync('src/shell.html','utf8').replace('/*STYLE*/',()=>fs.readFileSync('src/app.css','utf8')).replace('/*CODE*/',()=> 'const ART='+JSON.stringify(Object.fromEntries(inline))+';\nconst ROOM_SCRIPT='+JSON.stringify(worker)+';\n'+js.replace(/<\/script/ig,'<\\/script')+'\n/*'+licenses+'*/');
+const licenses=[fs.existsSync('node_modules/three/LICENSE')?'node_modules/three/LICENSE':'THREE-LICENSE.txt','PEERJS-LICENSES.txt','REGAMEDLL-LICENSE.txt'].map(file=>fs.readFileSync(file,'utf8')).join('\n');
+
+const asset=([name,data])=>'\n/*MS-ASSET*/ART['+JSON.stringify(name)+']='+JSON.stringify(data)+';';
+const early=([key])=>key==='logo'||key==='cover'||key.startsWith('call');
+const preload='const ART={};'+inline.filter(early).map(asset).join('');
+const core='\n/*MS-ASSET*/const ROOM_SCRIPT='+JSON.stringify(worker)+';\n/*MS-ASSET*/'+js+'\n/*'+licenses+'*/';
+const full=inline.filter(entry=>!early(entry)).map(asset).join('');
+const code=[preload,core,full].map(s=>s.replace(/<\/script/ig,'<\\/script')).join('</script>\n<script>');
+const styles=['src/app.css','src/field.css'].map(f=>fs.readFileSync(f,'utf8')).join('\n');
+const html=fs.readFileSync('src/shell.html','utf8').replace('/*STYLE*/',()=>styles).replace('/*CODE*/',()=>code);
 let out=dev?'dist/dev.html':'dist/monsoon.html';
 fs.writeFileSync(out,html);console.log(out,(Buffer.byteLength(html)/1048576).toFixed(2)+' MiB');

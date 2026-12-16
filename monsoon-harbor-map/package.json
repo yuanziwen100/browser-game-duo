@@ -1,0 +1,15 @@
+{
+  "name": "monsoon-harbor-map",
+  "private": true,
+  "version": "1.5.0",
+  "description": "雨幕行动 · 灰渡港独立地图、总览与三维漫游",
+  "engines": {"node": ">=22.12"},
+  "scripts": {
+    "build": "bash run.sh final",
+    "preview": "bash run.sh fast",
+    "tour": "node src/tour.cjs",
+    "test": "node src/check.cjs",
+    "test:engine": "bash tools/engine.sh",
+    "test:browser": "node tools/browser.cjs"
+  }
+}

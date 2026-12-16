@@ -2,10 +2,10 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),{pat
 const out=path.resolve('tests/net'),errors=[]
 fs.mkdirSync(out,{recursive:true})
 const viaLan=process.argv.includes('--lan'),prod=process.argv.includes('--prod'),story=process.argv.includes('--story')
-const full=process.argv.includes('--full')
+const full=process.argv.includes('--full'),bomb=process.argv.includes('--bomb')
 const remote=process.env.GAME_URL
 if(remote&&viaLan)throw Error('LAN bridge tests are for the local file only')
-const tag=(viaLan?'lan':'chrome')+(prod?'-out':'')+(story?'-duo':'')+(full?'-match':'')+(remote?'-web':'')
+const tag=(viaLan?'lan':'chrome')+(prod?'-out':'')+(story?'-duo':bomb?'-bomb':'')+(full?'-match':'')+(remote?'-web':'')
 const file=path.resolve('dist/'+(prod?'monsoon':'dev')+'.html')
 const shots=async(p,what,delay=200)=>{await p.waitForTimeout(delay);await p.screenshot({path:path.join(out,tag+'-'+what+'.jpg'),quality:92})}
 let browser
@@ -57,6 +57,8 @@ const inspect=p=>p.evaluate(()=>({mode:document.body?.dataset.mode,error:documen
  await click(a,'#online');await waitMode(a,'room');await a.fill('#alias','南风')
  await shots(a,'setup')
  if(story)await click(a,'[data-room=story]')
+ else if(!bomb)await click(a,'[data-room=relay]')
+ else assert.equal(await a.getAttribute('[data-room=bomb]','aria-pressed'),'true')
  if(!viaLan){
   await a.setViewportSize({width:390,height:844});await shots(a,'mobile')
   await a.setViewportSize({width:896,height:414});await shots(a,'short')
@@ -98,10 +100,48 @@ const inspect=p=>p.evaluate(()=>({mode:document.body?.dataset.mode,error:documen
   const coord=await a.evaluate(()=>[lab.g.p.x,lab.g.p.z])
   const other=await b.evaluate(()=>{const m=lab.g.foes.find(e=>e.id===1000);return m&&[m.x,m.z]})
   console.log('walk sync',coord,other)
-  assert(other&&Math.abs(other[1]-coord[1])<.58&&coord[1]<25.7)
+  assert(other&&Math.abs(other[1]-coord[1])<.58&&coord[1]<(bomb?28.6:25.7))
  }
  await shots(b,'play')
- if(full){
+ if(bomb&&!prod){
+  const {buildSync}=require('esbuild')
+  const body=buildSync({entryPoints:['tests/port-route.js'],bundle:true,format:'iife',write:false}).outputFiles[0].text
+  assert.equal(await a.evaluate(()=>lab.g.net.core.carrier),0)
+  assert.equal(await b.evaluate(()=>lab.g.net.core.carrier),-1)
+  await key(a,'i');await waitMode(a,'bag')
+  const stamp=await a.evaluate(()=>lab.g.time)
+  await click(a,'[data-bag=move]');await click(a,'[data-pocket="4"]')
+  await a.waitForFunction(()=>lab.g.bag[4]===1&&lab.g.time>0)
+  await click(a,'[data-bag=pass]');await a.waitForFunction(()=>lab.g.net.core.state==='drop')
+  assert.equal(await b.evaluate(()=>lab.g.net.core.state),'carry')
+  assert(await a.evaluate(t=>lab.g.time>t,stamp))
+  await key(a,'i');await key(a,'f');await a.waitForFunction(()=>lab.g.net.core.carrier===0)
+  await key(a,'5');await b.waitForFunction(()=>lab.g.foes.some(o=>o.id===1000&&o.tool===2))
+  await key(a,'1');await b.waitForFunction(()=>lab.g.foes.some(o=>o.id===1000&&!o.tool))
+  console.log('Bag, shared objective, actor sync and private information passed')
+  if(full){
+   for(let p of [a,b])await p.addScriptTag({content:body})
+   await a.evaluate(()=>portTest.go(0))
+   await a.waitForFunction(()=>portTest.atGoal,null,{timeout:46000})
+   await a.keyboard.down('f');await a.waitForFunction(()=>lab.g.net.core.progress>.22)
+   await a.keyboard.up('f');await a.waitForFunction(()=>!lab.g.net.core.progress)
+   await a.keyboard.down('f');await a.waitForFunction(()=>lab.g.net.core.progress>.38)
+   await shots(a,'plant',50)
+   await b.waitForFunction(()=>lab.g.net.core.state==='armed')
+   await a.keyboard.up('f');await a.evaluate(()=>portTest.stop())
+   assert.equal(await b.evaluate(()=>lab.g.net.core.site),0)
+   await b.evaluate(()=>portTest.go('core'))
+   await b.waitForFunction(()=>portTest.atGoal,null,{timeout:25000})
+   await b.keyboard.down('f');await b.waitForFunction(()=>lab.g.net.core.progress>.27)
+   await shots(b,'disarm',105)
+   await Promise.all(players.map(p=>p.waitForFunction(()=>lab.g.net.stage==='break'&&lab.g.net.wins[1]===1&&lab.g.net.core.state==='defused',null,{timeout:8000})))
+   await b.keyboard.up('f');await b.evaluate(()=>portTest.stop())
+   console.log('Verified real A plant, cancellation, defuse and 0:1 on both peers')
+   await shots(b,'defused')
+   await a.waitForFunction(()=>lab.g.net.round===2&&lab.g.net.stage==='active')
+  }
+ }
+ if(full&&!bomb){
   assert(!story&&!prod)
   const {buildSync}=require('esbuild')
   const body=buildSync({entryPoints:['tests/relay-route.js'],bundle:true,format:'iife',write:false}).outputFiles[0].text
@@ -137,7 +177,7 @@ const inspect=p=>p.evaluate(()=>({mode:document.body?.dataset.mode,error:documen
  assert.deepEqual(errors,[])
  }catch(e){
   console.error('test',tag,e.message.slice(0,550),e.stack?.split('\n').slice(-2).join('\n').slice(-225))
-  for(let i=0;i<players.length;i++)try{console.log(await inspect(players[i]));await players[i].screenshot({path:path.join(out,tag+'-fail'+i+'.jpg'),timeout:7000})}catch{}
+  for(let i=0;i<players.length;i++)try{console.log(await inspect(players[i]),await players[i].evaluate(()=>window.portTest?.point));await players[i].screenshot({path:path.join(out,tag+'-fail'+i+'.jpg'),timeout:7000})}catch{}
   process.exitCode=1
  }finally{
   for(const a of adapters)a.close()

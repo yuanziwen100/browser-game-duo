@@ -12,7 +12,7 @@
 
 | [蚀光 · UMBRA](https://yuanziwen100.github.io/browser-game-duo/umbra/) | [雨幕行动 · MONSOON](https://yuanziwen100.github.io/browser-game-duo/monsoon/) |
 | :-- | :-- |
-| [![蚀光雪线观测站](umbra/preview.jpg)](https://yuanziwen100.github.io/browser-game-duo/umbra/) | [![雨幕行动湄岚河口](monsoon/preview.jpg)](https://yuanziwen100.github.io/browser-game-duo/monsoon/) |
+| [![蚀光雪线观测站](umbra/preview.jpg)](https://yuanziwen100.github.io/browser-game-duo/umbra/) | [![雨幕行动灰渡港](monsoon/preview.jpg)](https://yuanziwen100.github.io/browser-game-duo/monsoon/) |
 | 收集配件，击散蚀心并撤离。 | 2 至 10 人争夺信标，或组队撤离。 |
 | [进入行动](https://yuanziwen100.github.io/browser-game-duo/umbra/) · [离线版](https://github.com/yuanziwen100/browser-game-duo/releases/latest/download/umbra.html) · [源码](umbra/) | [潜入河口](https://yuanziwen100.github.io/browser-game-duo/monsoon/) · [离线版](https://github.com/yuanziwen100/browser-game-duo/releases/latest/download/monsoon.html) · [源码](monsoon/) |
 
@@ -20,14 +20,18 @@
 
 **[在线试玩](https://yuanziwen100.github.io/browser-game-duo/monsoon/) · [下载单文件版](https://github.com/yuanziwen100/browser-game-duo/releases/latest/download/monsoon.html) · [观看 31 秒实机演示](https://github.com/yuanziwen100/browser-game-duo/releases/download/v1.2.0/monsoon-field.mp4) · [下载 Blender 人物工程](https://github.com/yuanziwen100/browser-game-duo/releases/download/v1.2.0/monsoon-characters.blend)**
 
-**1.4 支持房主联机。** 选「联机行动」创建房间，将邀请码发给好友。夺讯对抗可容纳 2 至 10 人，合作战役支持 2 至 4 人。桌面版可以通过同一个局域网连接，互联网联机也支持网页版。主菜单仍提供单人行动、人物档案和之前的屋檐攀爬及材质脚步声。
+**1.5 新增灰渡港双点爆破。** 在主菜单点「爆破模式」，可练习下包与拆包、挑战 3 对 3 电脑队伍，或与朋友开房。按 **M** 看图，按住 **F** 互动，按 **I** 打开六格背包。新增了随地面和步态变化的脚步声、可选鼠标指针和准星。
 
-[Apple 芯片 Mac](https://github.com/yuanziwen100/browser-game-duo/releases/download/v1.4.0/monsoon-mac-arm64.zip) · [Intel Mac](https://github.com/yuanziwen100/browser-game-duo/releases/download/v1.4.0/monsoon-mac-x64.zip) · [Windows 64 位](https://github.com/yuanziwen100/browser-game-duo/releases/download/v1.4.0/monsoon-win-x64.exe) · [联机实录](https://github.com/yuanziwen100/browser-game-duo/releases/download/v1.4.0/monsoon-online.mp4) · [操作与建房](monsoon/) · [三维地图漫游](https://yuanziwen100.github.io/browser-game-duo/monsoon/estuary/) · [CS 1.6 地图及插件](monsoon-map/)
+爆破和夺讯对抗支持 2 至 10 人，合作战役支持 2 至 4 人。房主电脑负责当局，互联网房间可用桌面版和网页版，局域网直连使用桌面版。从 1.4 升级时请先安装或解压新版桌面程序。此后可在游戏内点击「检查更新」下载变化的资源，退出并重新打开游戏生效。
+
+[灰渡港三维漫游](https://yuanziwen100.github.io/browser-game-duo/monsoon/harbor/) · [CS 1.6 爆破地图包](https://github.com/yuanziwen100/browser-game-duo/releases/download/v1.5.0/de_monsoon.zip) · [制图源码](monsoon-harbor-map/) · [更新服务说明](monsoon/publisher/)
+
+[Apple 芯片 Mac](https://github.com/yuanziwen100/browser-game-duo/releases/download/v1.5.0/monsoon-mac-arm64.zip) · [Intel Mac](https://github.com/yuanziwen100/browser-game-duo/releases/download/v1.5.0/monsoon-mac-x64.zip) · [Windows 64 位安装程序](https://github.com/yuanziwen100/browser-game-duo/releases/download/v1.5.0/monsoon-win-x64.exe) · [联机实录](https://github.com/yuanziwen100/browser-game-duo/releases/download/v1.5.0/monsoon-online.mp4) · [操作与建房](monsoon/) · [湄岚河口漫游](https://yuanziwen100.github.io/browser-game-duo/monsoon/estuary/) · [CS 1.6 营救地图及插件](monsoon-map/)
 
 在河岸木屋与北侧仓库各取一份转运记录，次序由你决定。完成任务后，回到南侧码头撤离。点主菜单的「人物」，拖动旋转四名角色，切到「灰模」可以去掉颜色看五官和衣装的立体结构。
 
 - 按住 **Q / E** 左右探头，靠近沙袋、箱子或黄色梯子按 **空格** 翻越或攀爬。
-- 按 **F** 互动，按 **M** 看地图，按 **P** 暂停。按 **H** 查看完整操作。
+- 按 **F** 互动，按 **M** 看地图，按 **P** 打开菜单，联机时对局继续。按 **H** 查看完整操作。
 
 [人物制作、关卡和操作说明](monsoon/)
 

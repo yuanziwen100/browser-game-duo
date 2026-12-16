@@ -3,7 +3,7 @@
   "productName": "雨幕行动",
   "description": "雨幕行动 · 湄岚河口",
   "author": "Tide Arcade",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "private": true,
   "main": "main.cjs"
 }

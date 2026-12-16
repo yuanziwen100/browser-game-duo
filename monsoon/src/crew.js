@@ -68,6 +68,7 @@ function bake(root,bones,mat){
  skinMesh.boundingSphere=new T.Sphere(new V(0,.86,0),2.32);
  return skinMesh
 }
+import {remoteTool} from './field-view.js';
 function model(s,kind,lite=false,standing=false){
  const chief=kind===3,dense=kind===2,hat=kind===1||kind===4,driver=kind===4;
  const bones=[];
@@ -89,7 +90,7 @@ function model(s,kind,lite=false,standing=false){
  addCharacter(s,bones,kind,lite);
  if(driver||standing)return bake(root,bones,s.surface);
  // Fictional low-poly field prop for distant characters.
- const prop=group(arms,-.094,-.003,.036);prop.rotation.y=.044;
+ const prop=group(joint(arms,'carried'),-.094,-.003,.036);prop.rotation.y=.044;
  box(prop,s.dark,0,-.011,.257,.066,.086,.401);
  box(prop,s.iron,0,.037,.261,.048,.027,.315);
  box(prop,s.dark,0,.067,.236,.05,.051,.069);
@@ -232,6 +233,21 @@ export function crew(scene,m){
    animate(b,e,t);
    if(e.player){
     o.material=teamMaterials[e.team]
+    const kind=e.action||e.tool||0
+    if(b.carried)b.carried.scale.setScalar(kind?.0001:1)
+    if(kind&&!b.tools?.[kind]){
+     const obj=remoteTool(m,kind)
+     obj.position.set(-.094,-.083,.235);b.arms.add(obj)
+     b.tools??=[];b.tools[kind]=obj
+    }
+    if(b.tools)b.tools.forEach((obj,i)=>{
+     obj.visible=i===kind&&!(e.action===1&&e.actionT<.39)
+     if(!obj.visible)return
+     const s=e.action===2?Math.sin(Math.PI*(1-e.actionT/.46)):0
+     obj.rotation.set(.34+s*.63,.075,-.13+s*1.74)
+     if(e.action===1)b.arms.rotation.x-=.82*Math.sin(Math.PI*(1-e.actionT/.6))
+     if(e.action===2)b.arms.rotation.y+=s*.72
+    })
     if(!e.dead){
      b.chest.rotation.z+=e.lean*.47
      b.head.rotation.z-=e.lean*.17

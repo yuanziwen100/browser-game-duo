@@ -1,11 +1,14 @@
 // The room owner's game runs this module in its own Worker. Guests send controls,
 // never their position, score, inventory, damage, side or outcomes.
+import {newCore,dropCore,resolveCore,recoverCore,visibleCore,ROUND_TIME} from './demolition.js'
+import {berths,portPacks} from '../harbor-layout.js'
 import {Mission} from '../game.js'
+import {supplyPoints,tickOrbs,interrupt} from '../inventory.js'
 import {clamp,wrap,planar} from '../math.js'
 import {clear,gate,models,specs,solidAt} from '../layout.js'
 import {version,modes,alias,validKey,bounded,header,signals,COUNT_IN,SECONDS,SECURE,INTERVAL,victory,checkWinLimit,slotRow} from './rules.js'
 
-export const actorFields='id x y z kind yaw hp maxHP phase vx vz ready walk crouch flash stun dir down seen elevation born flags team lean climbing'.split(' ')
+export const actorFields='id x y z kind yaw hp maxHP phase vx vz ready walk crouch flash stun dir down seen elevation born flags team lean climbing tool action actionT'.split(' ')
 const actorRow=e=>actorFields.map(k=>Number.isFinite(e[k])?round(e[k]):0)
 const round=x=>Math.round(x*1000)/1000
 const neutral=()=>({mx:0,mz:0,aim:false,fire:false,run:false,lean:0,touch:false})
@@ -14,36 +17,38 @@ function actor(s){
  const p=s.game.p
  return {
   id:identity(s),x:p.x,z:p.z,y:p.y,kind:s.team===0?1:0,team:s.team,yaw:wrap(p.yaw+Math.PI),
-  phase:p.step,walk:p.bob,ready:p.climb?.weight>.2?.04:.72+.28*p.aim,
+  tool:p.tool,action:p.action,actionT:p.actionT,phase:p.step,walk:p.bob,ready:p.climb?.weight>.2?.04:.72+.28*p.aim,
   vx:p.vx,vz:p.vz,hp:p.hp,maxHP:100,dead:!p.hp,down:s.down||0,seen:0,
   crouch:p.crouch,dir:1,stun:s.stun,flash:s.flash,elevation:-p.pitch,lean:p.lean,climbing:p.climb?.weight||0,
-  protected:s.game.mode==='relay'&&p.safe>0,flags:4+(!p.hp?1:0)
+  protected:s.game.mode!=='story'&&p.safe>0,flags:4+(!p.hp?1:0)
  }
 }
 function cue(e){
  const info={type:e.type}
- for(let k of ['first','kind','dist','end','surface','normal','dirRoll','amp','low','landed','dead','at','amount','chain','critical','start','hit','distance','duration','index','text','progress','id','slot','quiet','ground']){
+ for(let k of ['first','kind','dist','end','surface','normal','dirRoll','amp','low','landed','dead','at','amount','chain','critical','start','hit','distance','duration','index','text','progress','id','slot','quiet','ground','radius','impact','source']){
   if(e[k]!==undefined)info[k]=e[k]
  }
  if(e.foe){const {x,y,z,yaw,kind,big,id}=e.foe;info.foe={x,y,z,yaw,kind,big,id}}
  if(e.block)info.block={kind:e.block.kind}
  return info
 }
-const simple=new Set(['jump','low','use','reload','swap','equip','ping'])
+const simple=new Set(['jump','low','use','reload','swap','equip','ping','tool','heal','move','drop','pass'])
 const fps=60
 export class Server {
  constructor({mode='relay',level=1},send,drop=()=>{}){
-  this.mode=mode==='story'?'story':'relay';this.level=bounded(level,0,2)?level:1
+  this.mode=Object.hasOwn(modes,mode)?mode:'relay';this.level=bounded(level,0,2)?level:1
   this.send=send;this.drop=drop;this.seats=[];this.pending=new Map();this.links=new Map()
   this.clock=0;this.elapsed=0;this.next=1;this.tick=0;this.stage='lobby';this.stageTime=0;this.period=0;this.eventId=0
   this.points=[0,0];this.winner=-1;this.round=0;this.index=0;this.gap=0;this.paused=false;this.frame=0
  }
+ get versus(){return this.mode!=='story'}
  get relay(){return this.mode==='relay'}
+ get bomb(){return this.mode==='bomb'}
  get running(){return this.stage!=='lobby'&&this.stage!=='end'}
  get live(){return this.seats.filter(s=>s.link!==null)}
  get canBegin(){
   const n=this.live
-  return n.length>=2&&(!this.relay||n.some(s=>s.team===0)&&n.some(s=>s.team===1))
+  return n.length>=2&&(!this.versus||n.some(s=>s.team===0)&&n.some(s=>s.team===1))
  }
  add(link){if(bounded(link,0,100000)&&!this.links.has(link))this.pending.set(link,this.clock+14)}
  join(link,m){
@@ -51,13 +56,13 @@ export class Server {
   if(link!==0&&!this.links.has(0))return this.reject(link,'房主还在准备')
   let s=this.seats.find(a=>a.key===m.key)
   if(s){
-   if(s.link!==null||s.id===0)return this.reject(link,'该席位已有人，换一个窗口进入')
+   if(s.link!==null||s.id===0)return this.reject(link,'该席位已有人，请等上次连接断开')
    s.input=neutral();s.commands=[];s.link=link;s.events=[];s.ping=0;s.seq=-1;s.active=this.clock
   }else{
    if(this.running)return this.reject(link,'对局正在进行，请等房主返回大厅后再加入')
    if(this.seats.length>=modes[this.mode].limit)return this.reject(link,'房间已满')
    let id=link===0?0:this.next++
-   let team=this.relay?Number(this.seats.filter(r=>!r.team).length>this.seats.length/2):0
+   let team=this.versus?Number(this.seats.filter(r=>!r.team).length>this.seats.length/2):0
    let name=alias(m.name)||('玩家'+(id+1))
    if(this.seats.some(p=>p.name===name))name=Array.from(name).slice(0,6).join('')+'_'+id
    s={id,key:m.key,team,name,kind:bounded(m.kind,0,models.length-1)?m.kind:0,link,kills:0,deaths:0,captures:0,events:[],ping:0,seq:-1,commands:[],input:neutral(),active:this.clock}
@@ -77,6 +82,7 @@ export class Server {
   this.pending.delete(link)
   const s=this.links.get(link)
   if(!s)return
+  if(this.bomb&&this.running)dropCore(this,s)
   this.links.delete(link)
   s.link=null;s.input=neutral();s.commands=[];s.expires=this.clock+(discard?0:27)
   if(!this.running||discard)this.seats=this.seats.filter(k=>k!==s)
@@ -118,16 +124,16 @@ export class Server {
    }
    if(m.t==='begin'&&!this.running&&this.canBegin){this.start();return}
   }
-  if(m.t==='side'&&!this.running&&this.relay&&this.live.filter(v=>v.team!==s.team).length<5){
+  if(m.t==='side'&&!this.running&&this.versus&&this.live.filter(v=>v.team!==s.team).length<5){
    s.team=1-s.team;this.updateLobby();return
   }
   if(!this.running||m.t!=='input'||m.period!==this.period||!bounded(m.seq,0,2**31-1)||m.seq<=s.seq)return
   const q=m.axes
-  if(!Array.isArray(q)||q.length!==6||!q.every(x=>Number.isFinite(x)&&Math.abs(x)<10000)||!bounded(q[4],0,15))return
+  if(!Array.isArray(q)||q.length!==6||!q.every(x=>Number.isFinite(x)&&Math.abs(x)<10000)||!bounded(q[4],0,31))return
   s.seq=m.seq;s.active=this.clock
   const p=s.game.p
   p.yaw=wrap(q[2]);p.pitch=clamp(q[3],-1.39,1.39)
-  s.input={mx:clamp(q[0],-1,1),mz:clamp(q[1],-1,1),run:!!(q[4]&1),aim:!!(q[4]&2),fire:!!(q[4]&4),touch:!!(q[4]&8),lean:clamp(q[5],-1,1)}
+  s.input={mx:clamp(q[0],-1,1),mz:clamp(q[1],-1,1),run:!!(q[4]&1),aim:!!(q[4]&2),fire:!!(q[4]&4),touch:!!(q[4]&8),use:!!(q[4]&16),lean:clamp(q[5],-1,1)}
   if(Array.isArray(m.cmd)&&this.stage==='active'&&!this.paused){
    for(let c of m.cmd.slice(0,5)){
     if(Array.isArray(c)&&simple.has(c[0])&&s.commands.length<10)s.commands.push(c.slice(0,3))
@@ -149,17 +155,22 @@ export class Server {
   this.owner=-1;this.hold=SECURE;this.contested=false;this.roundWinner=-1;this.reason=''
   this.elapsed=0;this.since=0;let order=[0,0]
   this.beacon=this.relay?signals[(this.round-1)%signals.length]:null
-  this.world=this.relay?null:new Mission(this.level)
+  this.world=this.versus?null:new Mission(this.level)
+  this.packs=this.bomb?portPacks():supplyPoints()
+  this.core=this.bomb?newCore(this):null
+  if(this.bomb)this.left=ROUND_TIME
   for(let s of this.seats){
-   let g=s.game=new Mission(this.relay?1:this.level,e=>this.event(s,e),s.kind)
+   let g=s.game=new Mission(this.versus?1:this.level,e=>this.event(s,e),s.kind)
    s.seq=-1;s.active=this.clock;s.events=[];s.commands=[];s.input=neutral();s.flash=0;s.stun=0;s.down=0;s.revive=0;s.spawn=0;s.tagAt=-10
    s.index=order[s.team]++
-   g.mode=this.mode
-   if(this.relay){
-    g.net={beacon:this.beacon};g.foes=[];g.owned.fill(true)
+   g.mode=this.mode;g.packs=this.packs
+   if(this.versus){
+    g.net={beacon:this.beacon,core:this.core,team:s.team,self:s.id,mode:this.mode};g.foes=[];g.owned.fill(true)
     const opposite=s.team^(Math.floor((this.round-1)/4)%2)
     const x=(opposite?[4.25,2.65,1.05,-.4,-1.83]:[0,-2,2,-4,4])[s.index],z=opposite?-23:26.4
-    Object.assign(g.p,{x,z,yaw:opposite?Math.atan2(x-4.25,-2.08):0,pitch:-.02,safe:0})
+    if(this.bomb){
+     Object.assign(g.p,berths[opposite][s.index],{yaw:opposite?Math.PI:0,pitch:-.02,safe:0})
+    }else Object.assign(g.p,{x,z,yaw:opposite?Math.atan2(x-4.25,-2.08):0,pitch:-.02,safe:0})
    }else{
     g.foes=this.world.foes;g.flags=this.world.flags;g.order=this.world.order
     g.p.x=[0,-2,2,4][s.index]
@@ -173,7 +184,12 @@ export class Server {
  event(s,e){
   const g=s.game
   switch(e.type){
-   case 'step':return
+   case 'step':return // Local prediction handles footfalls. The audio engine merges predicted and confirmed landing sounds.
+   case 'pulse':this.all(cue(e));return
+   case 'swing':case 'pulseThrow':{
+    this.all(cue({...e,foe:actor(s)}),s)
+    break
+   }
    case 'shot':{
     s.flash=.112
     this.all(cue({type:'enemy',foe:actor(s),start:g.eye,end:e.end,hit:!!e.landed,distance:e.dist,normal:e.normal,surface:e.surface}),s)
@@ -181,13 +197,14 @@ export class Server {
    }
    case 'hit':{
     if(e.dead)s.kills++
-    if(this.relay){
+    if(this.versus){
      const victim=this.seats.find(v=>identity(v)===e.foe.id)
      if(victim){
       const v=victim.game
-      v.p.hp=e.foe.hp;v.p.hurt=5;victim.stun=.222
+      interrupt(v);v.p.hp=e.foe.hp;v.p.hurt=5;victim.stun=.222
       this.push(victim,cue({type:'damage',amount:e.amount,foe:actor(s)}))
       if(e.dead){
+       if(this.bomb)dropCore(this,victim)
        v.state='lost';v.p.climb=null;victim.deaths++;victim.down=this.elapsed
        this.broadcast(s.name+'   ›   '+victim.name)
       }
@@ -214,17 +231,24 @@ export class Server {
  }
  use(s){
   const g=s.game
+  if(g.p.action||g.p.climb)return
   const n=g.nearby()
+  if(n?.kind==='pack')return g.interact()
+  if(this.bomb){
+   if(n?.kind==='recover')recoverCore(this,s)
+   else if(!n)this.push(s,{type:'message',text:'按 M 查看战术地图和目标'})
+   return
+  }
   if(n?.kind==='relay'){
    if(s.team===this.owner)return this.push(s,{type:'message',text:'本队正在传输'})
    this.owner=s.team;this.hold=SECURE;s.captures++
    this.broadcast(s.name+' 接通了信标')
    return
   }
-  if(n?.kind==='gate'&&!this.relay&&this.live.some(v=>v!==s&&v.game.p.hp>0&&planar(v.game.p,gate)>6)){
+  if(n?.kind==='gate'&&!this.versus&&this.live.some(v=>v!==s&&v.game.p.hp>0&&planar(v.game.p,gate)>6)){
    this.push(s,{type:'message',text:'等待队友在码头集合'});return
   }
-  if(!this.relay)g.interact()
+  if(!this.versus)g.interact()
   else this.push(s,{type:'message',text:'靠近信标后再互动'})
  }
  stepSeat(s,dt){
@@ -232,9 +256,11 @@ export class Server {
   if(s.link===null)return
   g.time=this.elapsed-dt
   s.stun=Math.max(0,s.stun-dt);s.flash=Math.max(0,s.flash-dt)
+  if(this.versus)g.foes=this.live.filter(v=>v.team!==s.team&&v.game.p.hp>0).map(actor)
   if(g.state==='lost'){
+   tickOrbs(g,dt)
    s.commands=[]
-   if(!this.relay&&(s.revive-=dt)<=0){
+   if(!this.versus&&(s.revive-=dt)<=0){
     g.state='live';g.resetPlayer();s.spawn++;s.down=0;s.revive=0
     const offsets=[0,-1.2,1.2,2.4],x=p.x+offsets[s.index]
     if(!solidAt(x,0,p.z,.34))p.x=x
@@ -245,11 +271,12 @@ export class Server {
    }
    return
   }
-  if(this.relay)g.foes=this.live.filter(v=>v.team!==s.team&&v.game.p.hp>0).map(actor)
   let commands=s.commands.splice(0)
   for(let [cmd,a,b] of commands){
    switch(cmd){
+    case 'pass':if(this.bomb)dropCore(this,s,true);break
     case 'jump':g.jump();break
+    case 'tool':case 'drop':case 'move':case 'heal':g.manage(cmd,a,b);break
     case 'low':if(!p.climb)p.low=!p.low;break
     case 'swap':if(bounded(a,0,models.length-1))g.select(a,false);break
     case 'reload':g.reload();break
@@ -260,8 +287,9 @@ export class Server {
   }
   if(this.stage!=='active')return
   g.stepPlayer(dt,this.clock-s.active>.43?neutral():s.input)
+  tickOrbs(g,dt)
   g.navTime-=dt
-  if(!this.relay&&g.navTime<=0){g.navTime=.29;g.path.refresh(p.x,p.z)}
+  if(!this.versus&&g.navTime<=0){g.navTime=.29;g.path.refresh(p.x,p.z)}
  }
  tickNpc(dt){
   const humans=this.live.filter(v=>v.game.p.hp>0)
@@ -282,6 +310,7 @@ export class Server {
   }
  }
  score(dt){
+  if(this.bomb)return this.finishRound(resolveCore(this,dt))
   const alive=[0,0],present=[0,0],local=[0,0]
   for(let s of this.live){
    present[s.team]++
@@ -292,7 +321,9 @@ export class Server {
   this.contested=!!(local[0]&&local[1])
   this.left=Math.max(0,this.left-dt)
   if(this.owner>=0&&!this.contested)this.hold=Math.max(0,this.hold-dt)
-  const a=victory(this,present,alive)
+  this.finishRound(victory(this,present,alive))
+ }
+ finishRound(a){
   if(!a)return
   this.roundWinner=a.winner
   if(a.winner>=0)this.points[a.winner]++
@@ -337,24 +368,26 @@ export class Server {
    const order=this.tick%2?this.live:this.live.reverse()
    for(const s of order){this.stepSeat(s,dt);if(!this.running)break}
    if(!this.running)return
-   if(this.relay)this.score(dt);else this.tickNpc(dt)
+   if(this.versus)this.score(dt);else this.tickNpc(dt)
   }
   if(this.running&&this.tick%3===0)this.publish()
  }
  publish(){
   const players=this.seats.map(slotRow)
   const roster=this.live.map(actor).map(actorRow)
-  const enemy=this.relay?[]:this.world.foes.filter(e=>!e.dead||this.elapsed-e.down<10).map(e=>actorRow({...e,flags:(e.dead?1:0)+(e.active?2:0)}))
+  const enemy=this.versus?[]:this.world.foes.filter(e=>!e.dead||this.elapsed-e.down<10).map(e=>actorRow({...e,flags:(e.dead?1:0)+(e.active?2:0)}))
   const boss=this.world?.boss
   if(boss&&!enemy.some(e=>e[0]===boss.id))enemy.push(actorRow({...boss,flags:1}))
-  const base={t:'state',frame:++this.frame,period:this.period,mode:this.mode,stage:this.stage,hold:round(this.hold),left:round(this.left),
+  const packs=this.packs.filter(o=>o.active).map(o=>[o.id,round(o.x),round(o.y),round(o.z),o.item])
+  const orbs=this.live.flatMap(s=>s.game.orbs.map(o=>[s.id*1000+o.id,round(o.x),round(o.y),round(o.z),round(o.life)]))
+  const base={t:'state',packs,orbs,frame:++this.frame,period:this.period,mode:this.mode,stage:this.stage,hold:round(this.hold),left:round(this.left),
     beacon:this.relay?(this.round-1)%signals.length:-1,owner:this.owner,contested:this.contested,
     round:this.round,wins:this.points,wait:round(this.stageTime),winner:this.roundWinner,reason:this.reason,
     pause:this.paused?Math.ceil(27-this.gap):0,time:round(this.elapsed),players,actors:[...roster,...enemy]}
   for(let s of this.live){
    let g=s.game
-   this.send(s.link,{...base,self:s.id,seq:s.seq,team:s.team,p:g.p,revive:Math.ceil(s.revive),spawn:s.spawn,kind:g.kind,score:g.score,
-     flags:g.flags,order:g.order,gear:g.gear,owned:g.owned,ammo:g.ammo,combat:round(g.combat),events:s.events.splice(0)})
+   this.send(s.link,{...base,core:this.bomb?visibleCore(this,s):null,self:s.id,seq:s.seq,team:s.team,p:g.p,revive:Math.ceil(s.revive),spawn:s.spawn,kind:g.kind,score:g.score,
+     bag:g.bag,flags:g.flags,order:g.order,gear:g.gear,owned:g.owned,ammo:g.ammo,combat:round(g.combat),events:s.events.splice(0)})
   }
  }
 }

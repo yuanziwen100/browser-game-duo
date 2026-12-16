@@ -1,0 +1,171 @@
+/* Desktop pointer artwork is assigned as CSS cursor images in cursor.js. */
+body{cursor:var(--mouse-point,auto)}
+button:not(:disabled),.setting input[type=range],a{cursor:var(--mouse-hover,pointer)}
+button:not(:disabled):active{cursor:var(--mouse-hold,pointer)}
+#spinZone,#gallery .orbit,.pockets button:not([data-item="0"]){cursor:var(--mouse-drag,grab)}
+#spinZone:active,#gallery .orbit:active,.pockets button.dragging{cursor:var(--mouse-grip,grabbing)}
+#game,#game *{cursor:none}
+.pointerPreview{vertical-align:middle;margin:-.14em 0 0 .65em}
+.setting>span:has(.pointerPreview){display:flex;align-items:center}
+#boot{z-index:15;display:grid;place-items:center;background:#0c1415;letter-spacing:.15em}
+#boot>div{display:flex;gap:.9em;align-items:center;font-size:clamp(16px,1.75vw,33px)}
+#boot i,.tacticTop h2 i{width:.24em;height:1em;transform:skew(-13deg);background:var(--lime)}
+#boot small,.overline,.tacticFoot,.bagFooter{font-size:.78em;letter-spacing:.13em;color:#b6c5bf}
+#loading>div{position:relative;padding:1em .1em}
+#buildProgress{position:absolute;height:3px;bottom:0;width:100%;left:0}
+progress{border:0;background:#263a39;accent-color:var(--lime)}
+progress::-webkit-progress-bar{background:#263a39}
+progress::-webkit-progress-value{background:var(--lime)}
+#checkUpdate{border:1px solid #a3b9a479;padding:0 1.04em;background:#0c1616a1;width:auto;font-size:max(13px,calc(var(--s)*1.08));height:auto;gap:.52em;letter-spacing:.09em}
+#checkUpdate svg{width:1.13em;height:1.13em;color:var(--lime)}
+#checkUpdate:hover{border-color:var(--lime);background:#152420ec}
+#bomb{display:flex;position:relative;width:100%;white-space:nowrap;margin:calc(var(--s)*.72) 0 0 -.3%;height:max(35px,calc(var(--s)*3.86));justify-content:flex-start;gap:1.1em;font-size:max(15px,calc(var(--s)*1.8));letter-spacing:.13em;font-weight:740;background:linear-gradient(110deg,#192f2dea,#0b1d18e8);clip-path:polygon(7% 0,100% 0,93% 100%,0 100%)}
+#bomb:after{content:"";position:absolute;inset:0;border-block:1px solid #d9f8c275}
+#bomb>svg{margin-left:13%;width:1.35em;height:1.35em;color:#ffd371;stroke-width:1.8}
+#bomb strong{font-weight:850;transform:skewX(-8deg)}
+#bomb small{font-size:.6em;font-weight:670;margin-left:auto;margin-right:12%;color:#ffd371;letter-spacing:.08em}
+#bomb:hover{background:#415045ea}
+#bomb:hover:after{border-color:var(--lime)}
+#touch .touchBag{right:calc(var(--d)*1.75 + 1.35vw);top:4%;width:calc(var(--d)*.73);height:calc(var(--d)*.73)}
+.newRoom .netSelect{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.47em}
+.newRoom .netSelect button{width:auto;padding:.63em .2em;font-size:.87em;white-space:nowrap}
+.overlay15{isolation:isolate;display:flex;align-items:flex-start;overflow:auto;touch-action:pan-y;overscroll-behavior:contain;z-index:3;background:linear-gradient(105deg,#071111f5,#0c1618ed 49%,#101c1cc9);backdrop-filter:blur(12px);font-size:clamp(14px,min(1.32vw,2.03vh),25px)}
+.overlay15:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(90deg,#bdffdb08 1px,transparent 1px),linear-gradient(#bdffdb08 1px,transparent 1px);background-size:3.15em 3.15em;mask-image:linear-gradient(28deg,#000b,transparent 73%)}
+#tactics{background:radial-gradient(ellipse at 22% 55%,#2246428c 0%,#101f20db 37%,#040c0fe3),linear-gradient(116deg,#112626f7,#121c1bf3)}
+.tacticWrap,.bagWrap,.updateBox{position:relative;margin:auto;padding:4vh 0;max-width:91vw}
+.tacticWrap{width:min(84vw,126vh,1600px)}
+.bagWrap{width:min(80vw,123vh,1430px)}
+.tacticTop{display:flex;position:relative;align-items:center;gap:1.6em;padding-bottom:1.25em;border-bottom:1px solid #cae0cb44;margin-bottom:1.5em}
+.tacticTop h2{font-size:2.02em;letter-spacing:.1em}
+.tacticTop span{color:#b3c9bf;font-size:.97em;letter-spacing:.12em}
+.overlay15 .back{right:0;top:.2em;font-size:1em;padding:.4em .73em}
+.tacticGrid,.bagGrid{display:grid;grid-template-columns:1.08fr .92fr;gap:7.14%;align-items:center}
+.blueprint canvas{display:block;width:100%;aspect-ratio:1;outline:1px solid #9eb9a785}
+.siteKey{display:flex;justify-content:space-between;font-size:.96em;padding-top:.83em;letter-spacing:.095em;color:#ffd173}
+.siteKey strong+strong{color:#7ce6f7}
+.tacticActions,.bagInfo{max-width:100%;min-width:0}
+.tacticActions .overline,.updateBox .overline{display:flex;color:#d6f785;gap:.88em;letter-spacing:.14em;font-weight:630;margin-bottom:.76em;font-size:.87em}
+.tacticActions h3,.updateBox h2,.bagInfo h3{font-size:1.86em;font-weight:800;letter-spacing:.06em;margin-bottom:.73em}
+.choose,.bagTools{display:flex;gap:.75em;margin-top:.76em}
+.choose button,.tacticOther,.bagTools button,.equipped button,.passRow button{display:flex;flex:1;background:#71898822;border:1px solid #adc3b75a;padding:.84em .41em;letter-spacing:.068em;font-size:.99em;font-weight:580}
+.choose button[aria-pressed=true],.overlay15 button[data-pocket][aria-pressed=true]{background:#9dbc2f1d;border-color:#d1f457;color:var(--light)}
+.choose button:hover,.tacticOther:hover,.pockets button:hover,.equipped button:hover,.passRow button:hover,.bagTools button:hover{background:#a9bb9b29;border-color:#e0f0ca}
+.choose button[aria-pressed=true]:before{content:"";width:.37em;height:.37em;background:var(--lime);transform:rotate(45deg);margin-right:-.24em}
+.tacticActions p,.bagInfo p,#updateText{font-size:.95em;line-height:1.76;color:#c4d1ca;letter-spacing:.047em;margin:1.24em 0 1.29em;min-height:3.53em}
+.overlay15 .primary{width:100%;min-height:2.85em;padding:.64em 1.3em;justify-content:center;font-size:1.17em;letter-spacing:.11em}
+.overlay15 .primary svg,.tacticOther svg{width:1.4em}
+.tacticActions .tileRule{height:1px;background:#d2e0d43b;margin:1.32em 0}
+.tacticOther{width:100%;align-items:center;justify-content:flex-start;padding:1em 1.19em;gap:.68em}
+.tacticOther small{letter-spacing:.015em;color:#c0d4c9;font-size:.81em}
+.tacticOther svg{margin-left:auto;color:var(--lime)}
+.tacticFoot,.bagFooter{font-size:.78em;letter-spacing:.04em;text-align:center;margin-top:1.35em;color:#a6bfb7}
+.trainStats{display:flex;gap:2em;margin:1.23em 0 1.65em;padding-top:1.13em;border-top:1px solid var(--cut)}
+.trainStats dt{font-size:.85em;color:#b3c9bf}
+.trainStats dd{font-size:1.57em;margin-top:.33em}
+#changeDrill{margin-top:.7em;justify-content:center}
+#updates{background:#050b0cbf}
+.updateBox{background:linear-gradient(133deg,#1d3230,#0a1214);width:min(89vw,33em);padding:2.4em 2.64em;border-top:3px solid var(--lime);box-shadow:0 2em 8em #01060294}
+.updateBox .back{top:1.7em;right:1.9em;font-size:.88em}
+.updateBox h2{margin-top:1.4em}
+.updateBox input{width:100%;user-select:text}
+#updateProgress{width:100%;height:.43em}
+.bagGrid{grid-template-columns:1.21fr .79fr;gap:6%;align-items:stretch}
+.bagTitle,.bagVital,.passRow{display:flex;align-items:center;justify-content:space-between;gap:.8em;letter-spacing:.07em}
+.bagTitle span,.equipped small{color:#a4b8ad;font-size:.81em}
+.pockets,.equipped{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.68em;margin-top:1em}
+[data-item="1"]{--item:#60edfa}
+[data-item="2"]{--item:#a9f9fa}
+[data-item="3"]{--item:#caff81}
+[data-item="0"]{--item:#97aca1}
+.pockets button{min-width:0;width:100%;position:relative;display:flex;flex-direction:column;gap:.12em;min-height:7.73em;touch-action:none;aspect-ratio:1.18;background:radial-gradient(ellipse at 50% 38%,#34565363,#14242669);border:1px solid #a1c3b85c}
+.pockets button[data-item="0"]{background:#0e1e216e;border-style:dashed}
+.pockets em{font:.76em var(--mono);color:#8fa59b;position:absolute;left:.66em;top:.57em}
+.pockets button>svg,.bagFocus>svg,.equipped [data-item]>svg{width:49%;height:auto;color:var(--item);filter:drop-shadow(0 .23em .4em #02060680);stroke-width:2.3}
+.pockets button[data-item="0"]>svg{width:36%}
+.pockets button span{font-size:.89em;letter-spacing:.065em}
+.pockets button.dragging{opacity:.52}
+.pockets button.landing{border-color:var(--lime);box-shadow:inset 0 0 0 .16em #d7fa38}
+.equipped{grid-template-columns:1fr 1fr;margin-top:.77em}
+.equipped button{min-height:5.1em;gap:1.1em;text-align:left;font-size:.96em;background:#21302e8a}
+.equipped button svg{width:3.59em;height:2.91em}
+.equipped [data-item]>svg{width:2.67em;height:2.67em}
+.equipped small{display:block;margin-bottom:.18em;font-weight:530}
+.passRow{color:#ffcf71;margin-top:.98em}
+.passRow button{flex:none;padding:.69em .96em;font-size:.89em;color:#ffdd9a}
+.bagInfo{border-left:1px solid #cae4d146;padding-left:12%;display:flex;flex-direction:column}
+.bagVital{font-weight:610;font-size:.94em}
+.bagVital>div{height:.39em;background:#b6c4c13d;flex:1}
+.bagVital i{height:100%;display:block;background:#c9f455}
+.bagFocus{display:grid;place-items:center;background:radial-gradient(ellipse,#345c5866,transparent 68%);min-height:8.1em;flex:1;margin:.8em 0}
+.bagFocus>svg{width:7.43em}
+.bagInfo h3{font-size:1.48em;margin:0}
+.bagInfo h3 small{font-size:.74em;font-weight:480;margin-left:.95em;color:var(--item)}
+.bagInfo p{margin:.7em 0 1.26em;min-height:3.55em;font-size:.92em}
+.bagTools button{padding:.68em .6em}
+.overlay15 button:disabled{opacity:.57}
+@media(min-aspect-ratio:1/1){
+ .titleBlock{top:39.2%}
+}
+@media(max-height:650px) and (min-aspect-ratio:1/1){
+ #bomb{font-size:max(13px,calc(var(--s)*1.61));min-height:29px}
+ .titleBlock{top:36%}
+ .overlay15{font-size:clamp(11px,min(1.62vw,2.4vh),14px)}
+ .bagWrap,.tacticWrap{width:min(92vw,164vh)}
+ .bagFocus{min-height:5em}.bagFocus>svg{width:5em}
+ .bagGrid,.tacticGrid{gap:4%}
+ .tacticTop{padding-bottom:.78em;margin-bottom:.88em}
+ .tacticTop h2{font-size:1.58em}
+ .tacticActions h3{font-size:1.43em;margin-bottom:.49em}
+ .tacticActions .overline,.tacticFoot{display:none}
+ .tacticActions p,.bagInfo p{margin:.83em 0}
+ .choose button,.tacticOther{padding:.67em .2em}
+ .pockets button{min-height:5.58em;aspect-ratio:1.35}
+ .bagInfo{padding-left:7%}
+ .passRow,.bagFooter,.siteKey{margin-top:.51em}
+ .tacticActions .tileRule{margin:.68em 0}
+}
+@media(max-aspect-ratio:1/1){
+ #bomb{margin-top:1.16vh;font-size:max(16px,2.14vh);height:5.65vh}
+ .titleBlock{bottom:13vh}
+ .overlay15{font-size:clamp(13px,3.45vw,18px)}
+ .tacticWrap,.bagWrap{width:87vw;padding-block:3vh}
+ .bagGrid,.tacticGrid{grid-template-columns:minmax(0,1fr);gap:2.2vh}
+ .tacticTop{gap:.97em;padding-bottom:1em;margin-bottom:1.21em}
+ .tacticTop h2{font-size:1.62em}
+ .tacticTop span{font-size:.86em}
+ .tacticTop button{font-size:.9em;top:0}
+ .blueprint{width:min(78vw,40vh);margin:auto}
+ .tacticActions .overline,.tacticActions h3:not(#drillResult),.tacticFoot,.bagFocus{display:none}
+ .siteKey{font-size:.86em}
+ .choose{margin:.52em 0}
+ .choose button,.tacticOther{padding:.86em .47em}
+ .tacticActions p,.bagInfo p{margin:.82em 0}
+ .tacticActions .tileRule{margin:.81em 0}
+ .bagInfo{border-left:none;border-top:1px solid #cae4d146;padding:1.04em 0 0}
+ .bagInfo h3{margin-top:.85em}
+ .pockets button{min-height:0;aspect-ratio:1.08}.pockets button svg{max-height:55%}
+ .pockets,.equipped{gap:.47em}
+ .updateBox{padding:2em 1.63em}
+ .updateBox .back{right:1.31em}
+ #checkUpdate{font-size:14px}
+}
+@media(max-width:365px) and (max-aspect-ratio:1/1){
+ .bagWrap{width:91vw;padding-block:2vh}.bagWrap .tacticTop{padding-bottom:.6em;margin-bottom:.8em}
+ .bagWrap .tacticTop span{font-size:.8em}.tacticTop .back{font-size:.84em}
+ .bagTitle span{font-size:.75em}.pockets{margin-top:.57em}
+ .pockets button{aspect-ratio:1.23}.equipped button{min-height:3.75em;padding:.38em;gap:.43em}
+ .bagInfo{padding-top:.63em}.bagInfo h3{margin-top:.49em}.bagInfo p{font-size:.86em;margin:.5em 0 .62em}
+ .bagInfo .primary{min-height:2.37em}.bagTools button{padding:.55em}
+ .bagFooter{margin-top:.72em}.bagGrid{gap:1vh}.passRow{margin-top:.39em}
+ .tacticWrap{width:91vw;padding-block:2vh}.tacticWrap .tacticTop{padding-bottom:.72em;margin-bottom:.92em}
+ .blueprint{width:min(74vw,35vh)}.choose button,.tacticOther{font-size:.93em}
+}
+@media(max-height:430px) and (min-aspect-ratio:1/1){
+ .tacticGrid{grid-template-columns:.96fr 1.04fr;gap:6%}
+ .tacticWrap{padding-block:2vh}
+ .blueprint{max-width:74vh}.tacticTop{margin-bottom:.65em}
+ .tacticActions p{margin:.62em 0}.siteKey{padding-top:.4em}
+ .tacticActions .tacticOther{padding-inline:.78em}
+ .tacticActions .primary{min-height:2.51em}.tacticOther small{font-size:.77em}
+}
+@media(prefers-reduced-motion:reduce){.ticker{animation:none}}

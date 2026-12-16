@@ -5,3 +5,4 @@
 *.gz binary
 monsoon/index.html -whitespace
 monsoon/estuary/index.html -whitespace linguist-generated=true
+monsoon/harbor/index.html -whitespace linguist-generated=true

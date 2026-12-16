@@ -3,9 +3,9 @@
 // Based on CheckWinLimit, TeamExterminationCheck, HasRoundTimeExpired and
 // Round_Draw. The signal relay, scoring clock and side exchange are Monsoon rules.
 // Copyright (c) 2015–2025 ReGameDLL_CS Contributors. See REGAMEDLL-LICENSE.txt.
-export const version='estuary-14-1'
+export const version='estuary-15-1'
 export const teams=['灰鹭','红隼']
-export const modes={relay:{name:'夺讯对抗',limit:10},story:{name:'合作战役',limit:4}}
+export const modes={bomb:{name:'爆破模式',limit:10},relay:{name:'夺讯对抗',limit:10},story:{name:'合作战役',limit:4}}
 export const POINTS=5,COUNT_IN=3,SECONDS=90,SECURE=12,INTERVAL=4
 export const signals=[
  {x:.78,z:.06,name:'中央街市'},

@@ -4,7 +4,7 @@ import {clamp,planar} from './math.js';
 const dx=.575,W=Math.ceil((bounds.east-bounds.west)/dx)+1,H=Math.ceil((35.64-bounds.far)/dx)+1,N=W*H;
 const blocked=new Uint8Array(N),x=i=>i%W*dx-24.15,z=i=>Math.floor(i/W)*dx+bounds.far;
 const at=(u,v)=>clamp(Math.round((u+24.15)/dx),0,W-1)+clamp(Math.round((v-bounds.far)/dx),0,H-1)*W;
-for(let i=0;i<N;i++)blocked[i]=solidAt(x(i),0,z(i),.38)?1:0;
+let mapped=false;
 const cardinal=[1,-1,W,-W],diag=[1+W,W-1,1-W,-W-1];
 function nearest(u,v){
  const id=at(u,v);
@@ -21,6 +21,10 @@ function nearest(u,v){
 export function field(){
  let distances=new Int16Array(N),queue=new Uint16Array(N),prev=-1;
  function refresh(u,v){
+  if(!mapped){
+   for(let i=0;i<N;i++)blocked[i]=solidAt(x(i),0,z(i),.38)?1:0;
+   mapped=true
+  }
   const id=nearest(u,v);if(id<0||id===prev)return;
   prev=id;distances.fill(-1);distances[id]=0;queue[0]=id;
   let end=1;

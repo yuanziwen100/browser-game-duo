@@ -1,14 +1,20 @@
+import {validCore} from './demolition.js'
+import {POCKETS,MAX_PACKS,wearable} from '../inventory.js'
 import {models} from '../layout.js'
 import {actorFields} from './server.js'
 import {signals,validRow,bounded,tuple} from './rules.js'
 import {damp,planar,wrap,clamp} from '../math.js'
-const fields=new Set('step rung enemy jump land shot hit alert station loot install swap reload ready leader reminder message resume damage climb'.split(' '))
+const fields=new Set('step rung enemy jump land shot hit alert station loot install swap reload ready leader reminder message resume damage climb pickup putdown pulse pulseThrow swing heal armed defused detonate'.split(' '))
 const messageOk=v=>typeof v==='string'&&v.length<100
 const number=v=>Number.isFinite(v)&&Math.abs(v)<1e7
 const point=v=>v&&[v.x,v.y,v.z].every(number)
 function validCue(e){
  if(!fields.has(e?.type))return false
  switch(e.type){
+  case 'pickup':case 'putdown':return wearable(e.id)
+  case 'detonate':return point(e.at)
+  case 'pulse':return point(e.at)&&number(e.radius)&&e.radius>0&&e.radius<12
+  case 'swing':case 'pulseThrow':return !e.foe||point(e.foe)
   case 'message':return messageOk(e.text)
   case 'loot':return bounded(e.id,0,5)
   case 'station':return bounded(e.id,0,1)
@@ -23,10 +29,14 @@ function validCue(e){
 }
 export function validState(m,self){
  if(m.self!==self||!bounded(m.team,0,1)||!bounded(m.frame,1,1e9)||!bounded(m.period,1,1e8)||
-    !['active','ready','break'].includes(m.stage)||!['relay','story'].includes(m.mode)||
+    !['active','ready','break'].includes(m.stage)||!['relay','story','bomb'].includes(m.mode)||(m.mode==='bomb'?!validCore(m.core):m.core!=null)||
     !Array.isArray(m.players)||m.players.length>10||!m.players.every(validRow)||!messageOk(m.reason)||
-    !Array.isArray(m.actors)||m.actors.length>56||!m.actors.every(a=>tuple(a,actorFields.length)&&bounded(a[4],0,3))||
+    !Array.isArray(m.actors)||m.actors.length>56||!m.actors.every(a=>tuple(a,actorFields.length)&&bounded(a[4],0,3)&&
+      bounded(a.at(-3),0,2)&&bounded(a.at(-2),0,3)&&a.at(-1)>=0&&a.at(-1)<=1.21)||
     !bounded(m.kind,0,models.length-1)||!tuple(m.gear,3)||!m.gear.every((i,k)=>i===-1||bounded(i,2*k,2*k+1))||
+    !Array.isArray(m.bag)||m.bag.length!==POCKETS||!m.bag.every(i=>i===0||wearable(i))||
+    !Array.isArray(m.packs)||m.packs.length>MAX_PACKS||!m.packs.every(a=>tuple(a,5)&&bounded(a[0],0,MAX_PACKS-1)&&wearable(a[4]))||
+    !Array.isArray(m.orbs)||m.orbs.length>30||!m.orbs.every(a=>Array.isArray(a)&&a.length===5&&bounded(a[0],0,100000999)&&tuple(a.slice(1),4)&&a[4]>=0&&a[4]<=1)||
     !Array.isArray(m.owned)||m.owned.length!==6||!m.owned.every(i=>typeof i==='boolean')||
     !Array.isArray(m.order)||m.order.length>2||!m.order.every(i=>i===0||i===1)||
     !Array.isArray(m.flags)||m.flags.length!==2||!m.flags.every(i=>typeof i==='boolean')||
@@ -35,7 +45,7 @@ export function validState(m,self){
     ![m.left,m.time,m.combat,m.round,m.wait,m.hold,m.pause,m.revive,m.spawn].every(number)||
     !m.score||!['casts','hits','kills','deaths','critical','streak'].every(k=>number(m.score[k]))||
     !Array.isArray(m.events)||m.events.length>64||!m.events.every(validCue))return false
- if(!m.p||!point(m.p)||!Object.entries(m.p).every(([k,v])=>k==='climb'||v===null||typeof v==='boolean'||number(v)))return false
+ if(!m.p||!point(m.p)||!bounded(m.p.tool,0,2)||!bounded(m.p.action,0,3)||!number(m.p.actionT)||m.p.actionT<0||m.p.actionT>1.21||!Object.entries(m.p).every(([k,v])=>k==='climb'||v===null||typeof v==='boolean'||number(v)))return false
  const c=m.p.climb
  if(c&&(!point(c.from)||!point(c.to)||!['ladder','vault','mantle'].includes(c.kind)||![c.weight,c.grip,c.t,c.elapsed,c.duration,c.nx,c.nz,c.top,c.x,c.z].every(number)))return false
  return !m.order.length||m.order.length!==2||m.actors.some(row=>row[4]===3)
@@ -53,7 +63,7 @@ function actor(a,existing,team,rows){
  }
  return row
 }
-export function replica(g,send,respond,rtt){
+export function replica(g,send,respond,rtt,clock=()=>performance.now()){
  let serial=0,next=0,frame=0,last=0,spawn=-1
  let previous=0
  const commands=[],actors=new Map(),delta={x:0,z:0}
@@ -61,12 +71,13 @@ export function replica(g,send,respond,rtt){
   if(!g.net||g.net.stage!=='active'||g.net.pause||g.p.hp<=0||commands.length>4)return false
   commands.push([name,...args]);return true
  }
+ g.manage=(name,a,b)=>['tool','drop','move','heal','pass'].includes(name)&&event(name,a,b)
  g.interact=()=>event('use')
  g.reload=()=>event('reload')
  g.jump=()=>event('jump')
  g.duck=()=>event('low')
  g.select=(id,instant=false)=>{
-  if(id===g.kind)return false
+  if(id===g.kind)return g.p.tool?event('tool',0):false
   if(!event('swap',id))return false
   if(instant){g.kind=id;g.sync()}
   return true
@@ -78,11 +89,18 @@ export function replica(g,send,respond,rtt){
  function receive(m){
   if(m.frame<=frame)return
   const first=!frame||spawn!==m.spawn
-  frame=m.frame;last=performance.now();spawn=m.spawn
+  frame=m.frame;last=clock();spawn=m.spawn
   g.net={...m,beacon:signals[m.beacon],ping:rtt(),now:last}
   g.time=m.time;g.combat=m.combat;g.flags=m.flags;g.order=m.order;g.kind=m.kind
   Object.assign(g.owned,m.owned);Object.assign(g.gear,m.gear);g.ammo=m.ammo
   if(g.track>=0&&g.owned[g.track])g.track=-1
+  g.bag=m.bag
+  g.packs=m.packs.map(([id,x,y,z,item])=>({id,x,y,z,item,active:true}))
+  const before=new Map(g.orbs.map(o=>[o.id,o]))
+  g.orbs=m.orbs.map(([id,x,y,z,life])=>{
+   const prev=before.get(id)
+   return prev?{...prev,target:{x,y,z,life}}:{id,x,y,z,life}
+  })
   g.score=m.score
   const p=g.p,src=m.p,old={...p}
   const snap=first||!!src.climb||!!p.climb||src.hp<=0||planar(src,p)>1.7
@@ -111,9 +129,9 @@ export function replica(g,send,respond,rtt){
   if(!g.net)return
   const n=g.net,p=g.p
   const moving=inputs||{},play=n.stage==='active'&&!n.pause&&p.hp>0
-  const bits=(moving.run?1:0)+(moving.aim?2:0)+(moving.fire?4:0)+(moving.touch?8:0)
+  const bits=(moving.run?1:0)+(moving.aim?2:0)+(moving.fire?4:0)+(moving.touch?8:0)+(moving.use?16:0)
   const axes=[moving.mx||0,moving.mz||0,wrap(p.yaw),p.pitch,bits,moving.lean||0]
-  const now=performance.now()
+  const now=clock()
   if(now>=next||commands.length||bits!==previous){
    next=now+28;previous=bits;send({t:'input',period:n.period,seq:++serial,axes,cmd:commands.splice(0)})
   }
@@ -126,6 +144,10 @@ export function replica(g,send,respond,rtt){
    const steps=Math.ceil(dt*90)
    for(let i=0;i<steps;i++)g.move(dt/steps,moving)
   }
+  for(const o of g.orbs)if(o.target){
+   for(const k of ['x','y','z','life'])o[k]=damp(o[k],o.target[k],38,dt)
+  }
+  if(play&&p.action)p.actionT=Math.max(0,p.actionT-dt)
   for(let o of actors.values()){
    const a=o.target;if(!a)continue
    o.yaw+=wrap(a.yaw-o.yaw)*(1-Math.exp(-28*dt))

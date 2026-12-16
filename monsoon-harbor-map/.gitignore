@@ -1,0 +1,6 @@
+/.stage/
+/build/
+/package/
+/release/
+/qa/
+node_modules/

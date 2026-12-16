@@ -1,3 +1,5 @@
+import {goalFor} from './net/demolition.js';
+import {startBag,resetAction,manage,nearbyPack,takePack,tickAction,tickOrbs,triggerTool,interrupt} from './inventory.js';
 import {LEAN,leanLimit,ledge,ceiling,startClimb,climbFrame} from './traversal.js';
 import {SPAWN,gate,stations,mods,models,specs,solidAt,supportAt,clear,worldRay,surfaceAt} from './layout.js';
 import {clamp,mix,step,damp,wrap,random,TAU,planar,dist,v3,facing,targetYaw} from './math.js';
@@ -32,11 +34,12 @@ export class Mission{
   this.track=-1;this.score={casts:0,hits:0,kills:0,deaths:0,critical:0,streak:0};this.combat=0;this.touched=false;
   this.lastKill=-100;this.lastThreat=-15;this.chain=0;this.noise=0;this.lastCall=-15;
   this.ammo=models.map(a=>({count:a.cap,reserve:a.spare}));
-  this.p={};this.resetPlayer();
+  this.p={};startBag(this);this.resetPlayer();
   platoon.forEach(args=>this.spawn(...args))
  }
  resetPlayer(){
   const i=this.order.at(-1),p=this.p;
+  resetAction(p);this.orbs.length=0;
   let {x,z}=i===undefined?SPAWN:i===0?{x:-17.8,z:-7.21}:{x:28.43,z:-32.43};
   if(this.boss?.dead){x=0;z=15.481}
   const cooldown=this.time>0?3.48:1.1;
@@ -53,7 +56,9 @@ export class Mission{
  get view(){let p=this.p;return {yaw:p.yaw+p.side,pitch:clamp(p.pitch+p.lift,-1.46,1.46)}}
  get progress(){return this.order.length}
  get remaining(){return this.foes.reduce((n,e)=>n+(e.dead?0:1),0)}
+ manage(cmd,a,b){return manage(this,cmd,a,b)}
  cycle(direction=1){
+  if(this.p.tool)return this.manage('tool',0);
   return this.select((this.kind+models.length+direction)%models.length)
  }
  get rounds(){return this.ammo[this.kind]}
@@ -89,13 +94,16 @@ export class Mission{
  }
  select(kind,instant=false){
   const p=this.p;
-  if(p.climb||!models[kind]||kind===this.kind||p.swap>0||this.state!=='live')return false;
+  if(p.climb||p.action||!models[kind]||p.swap>0||this.state!=='live')return false;
+  if(kind===this.kind)return p.tool?this.manage('tool',0):false;
+  p.tool=0;
   p.reload=0;p.aim=0;
   if(instant){this.kind=kind;this.sync();this.emit({type:'install',id:-1,slot:-1});return true}
   p.change=kind;p.swap=.436;p.combo=0;this.emit({type:'swap',kind});return true
  }
  nearby(){
   let p=this.p,near=null,range=2.62;if(p.climb)return null;
+  if(this.net?.core)return goalFor(this.net.core,p,this.net.team,this.net.self,this.eye)||nearbyPack(this);
   const relay=this.net?.beacon;
   if(relay&&planar(p,relay)<2.64&&Math.abs(p.y)<1.7&&clear(this.eye,v3(relay.x,1.08,relay.z),.25))
    return {kind:'relay',o:relay,d:planar(p,relay)};
@@ -107,13 +115,16 @@ export class Mission{
   mods.forEach((m,i)=>{if(!this.owned[i])consider(m,'loot',i,.68)});
   if(!this.net?.beacon)stations.forEach((s,i)=>{if(!this.flags[i])consider(s,'station',i,1.17)});
   if(this.phase===2)consider(gate,'gate',0,1.53);
+  const pack=nearbyPack(this);
+  if(pack&&(!near||near.kind==='loot'&&pack.d<near.d))return pack;
   return near
  }
  interact(){
-  if(this.state!=='live'||this.p.climb)return;
+  if(this.state!=='live'||this.p.climb||this.p.action)return;
   const n=this.nearby();
-  if(!n){this.emit({type:'message',text:this.phase===2?'到码头尽头登艇':this.phase===1?'找到赤鹫军首领洛昆':'靠近情报桌或配件箱再互动'});return}
+  if(!n){this.emit({type:'message',text:this.phase===2?'到码头尽头登艇':this.phase===1?'找到赤鹫军首领洛昆':'靠近补给、情报桌或配件箱再互动'});return}
   const {kind,id}=n;
+  if(kind==='pack')return takePack(this,n.o);
   if(kind==='loot'){
    this.owned[id]=true;if(this.track===id)this.track=-1;this.emit({type:'loot',id});return
   }
@@ -135,7 +146,7 @@ export class Mission{
   this.emit({type:'station',id,progress:this.progress})
  }
  reload(){
-  const p=this.p;if(this.state!=='live'||p.climb||p.reload>0||p.swap||p.charge>=this.stat.cap)return false;
+  const p=this.p;if(this.state!=='live'||p.tool||p.action||p.climb||p.reload>0||p.swap||p.charge>=this.stat.cap)return false;
   if(this.rounds.reserve===0){
    if(!p.charge&&p.cd<=0){
     const next=this.ammo.map((_,i)=>(this.kind+1+i)%models.length)
@@ -147,9 +158,9 @@ export class Mission{
   }
   p.reload=this.stat.refill;this.emit({type:'reload',duration:p.reload});return true
  }
- climbHint(){return this.state==='live'?ledge(this.p,this.foes):null}
+ climbHint(){return this.state==='live'&&!this.p.action?ledge(this.p,this.foes):null}
  jump(){
-  const p=this.p;if(!p.grounded||this.state!=='live')return;
+  const p=this.p;if(!p.grounded||this.state!=='live'||p.action)return;
   const c=this.climbHint();
   if(c){startClimb(p,c,this.emit);this.touched=true;return}
   p.low=false;p.vy=5.83;p.grounded=false;p.jump=.25;this.emit({type:'jump'})
@@ -157,8 +168,8 @@ export class Mission{
  move(dt,input){
   const p=this.p,{mx=0,mz=0,aim=false,fire=false,run=false,lean=0}=input;
   if(p.climb){climbFrame(p,dt,this.emit);return}
-  const want=aim&&p.reload<=0&&p.swap<=0;
-  const sprint=run&&mz>0&&!aim&&!fire&&p.reload<=0&&!p.swap&&!lean&&p.cd<=0;
+  const want=aim&&!p.tool&&!p.action&&p.reload<=0&&p.swap<=0;
+  const sprint=run&&mz>0&&!p.action&&!aim&&!fire&&p.reload<=0&&!p.swap&&!lean&&p.cd<=0;
   if(sprint)p.low=false;
   p.run=damp(p.run,sprint?1:0,sprint?8.5:16,dt);p.crouch=damp(p.crouch,p.low?1:0,15.3,dt);
   p.aim=clamp(p.aim+(want?1:-1)*dt*this.stat.handling*(want?5.32:6.63));
@@ -181,7 +192,7 @@ export class Mission{
    p.vy-=18.45*dt;
    if(p.vy>0){let cap=ceiling(p);if(p.y+p.vy*dt>cap){p.y=cap;p.vy=0}}
    p.y+=p.vy*dt;
-   if(p.y<=floor){if(p.vy<-3.2){p.land=.19;p.pace=0;this.emit({type:'land',ground:surfaceAt({...p,y:floor})})}p.grounded=true;p.vy=0;p.y=floor}
+   if(p.y<=floor){if(p.vy<-3.2){p.land=.19;p.pace=0;this.emit({type:'land',impact:Math.abs(p.vy),ground:surfaceAt({...p,y:floor})})}p.grounded=true;p.vy=0;p.y=floor}
   }else p.y=floor;
   const travel=hypot(p.x-oldX,p.z-oldZ);
   p.speed=dt>0?travel/dt:0;
@@ -226,7 +237,8 @@ export class Mission{
  }
  fire(input={}){
   const p=this.p,st=this.stat,t=this.time;
-  if(p.cd>0||p.reload>0||p.swap>0||this.state!=='live')return;
+  if(p.cd>0||p.reload>0||p.swap>0||p.waitRelease||p.action||this.state!=='live')return;
+  if(p.tool){triggerTool(this);return}
   if(!p.charge){this.reload();return}
   // Immediate response at press. A running character settles before the next round.
   p.run=min(p.run,.19);p.cd=1/st.rate;this.rounds.count--;this.sync();this.score.casts++;
@@ -246,6 +258,10 @@ export class Mission{
   const e=ray.target;
   this.score.hits++;if(ray.critical)this.score.critical++;
   const amount=round(st.power*(ray.critical?(e.big?1.63:2.56):1));
+  this.registerHit(e,ray.end,amount,ray.critical,dir,'shot')
+ }
+ registerHit(e,at,amount,critical,dir,source){
+  const t=this.time;
   e.hp=max(0,e.hp-amount);e.stun=.237;e.seen=3.8;e.active=true;e.memory=5.2;e.dir=dir>=0?1:-1;
   e.cd=max(e.cd,e.big?.085:.218);e.burst=0;this.combat=4.37;
   let dead=e.hp<=0;
@@ -253,17 +269,17 @@ export class Mission{
    e.dead=true;e.down=t;e.flash=0;
    this.score.kills++;this.chain=t-this.lastKill<1.84?this.chain+1:1;this.lastKill=t;
    this.score.streak=max(this.score.streak,this.chain);
-   if(this.score.kills%4===0)this.rounds.reserve=min(st.spare,this.rounds.reserve+12);
+   if(this.score.kills%4===0)this.rounds.reserve=min(this.stat.spare,this.rounds.reserve+12);
    this.sync()
   }
-  this.emit({type:'hit',at:ray.end,foe:e,amount,critical:ray.critical,dead,chain:this.chain});
+  this.emit({type:'hit',at,foe:e,amount,critical,dead,chain:this.chain,source});
   if(dead&&e.big){
-   this.p.safe=1.74;this.p.hp=100;this.extractionAt=this.time+28;this.emit({type:'leader',foe:e})
+   if(this.p.hp>0){this.p.safe=1.74;this.p.hp=100}this.extractionAt=this.time+28;this.emit({type:'leader',foe:e})
   }
  }
  hurt(amount,foe){
   const p=this.p;if(p.safe>0||this.state!=='live')return;
-  amount=round(amount*this.lvl.damage);
+  interrupt(this);amount=round(amount*this.lvl.damage);
   p.hp=max(0,p.hp-amount);p.hurt=this.lvl.regen;p.safe=.28;
   this.emit({type:'damage',amount,foe});
   if(p.hp<=0){p.climb=null;this.state='lost';this.score.deaths++;this.emit({type:'lost'})}
@@ -383,7 +399,7 @@ export class Mission{
   for(let key of ['cd','safe','hurt','jump','land','settle'])p[key]=max(0,p[key]-dt);
   this.combat=max(0,this.combat-dt);this.noise=max(0,this.noise-dt);
   if(this.extractionAt&&this.time>=this.extractionAt){this.extractionAt=0;if(planar(p,gate)>6)this.emit({type:'reminder'})}
-  if(p.hurt===0)p.hp=min(100,p.hp+dt*(this.flags[0]?28:18));
+  if(p.hurt===0&&p.action!==3)p.hp=min(100,p.hp+dt*(this.flags[0]?28:18));
   if(p.swap>0){
    p.swap=max(0,p.swap-dt);
    if(p.swap<.213&&p.change!==null){this.kind=p.change;p.change=null;this.sync()}
@@ -396,6 +412,8 @@ export class Mission{
    }
   }else if(p.charge===0&&p.cd<=0&&!p.swap)this.reload();
   this.move(dt,input);
+  if(!input.fire)p.waitRelease=false;
+  tickAction(this,dt);
   p.heat=max(0,p.heat-dt*1.113);
   p.liftV+=(-p.lift*314-p.liftV*33)*dt;p.sideV+=(-p.side*378-p.sideV*31)*dt;
   p.lift=clamp(p.lift+p.liftV*dt,-.004,.055);p.side=clamp(p.side+p.sideV*dt,-.023,.023);
@@ -403,7 +421,7 @@ export class Mission{
  }
  step(dt,input={}){
   if(this.state!=='live')return;
-  this.stepPlayer(dt,input);
+  this.stepPlayer(dt,input);tickOrbs(this,dt);
   this.navTime-=dt;
   if(this.navTime<=0){this.navTime=.282;this.path.refresh(this.p.x,this.p.z)}
   for(let e of this.foes){this.updateFoe(e,dt);if(this.state!=='live')break}

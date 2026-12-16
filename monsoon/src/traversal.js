@@ -1,4 +1,4 @@
-import {solids,solidAt,supportAt,ladders,surfaceAt,roofs} from './layout.js';
+import {nearbySolids,solidAt,supportAt,ladders,surfaceAt,roofs} from './layout.js';
 import {clamp,mix,step,planar} from './math.js';
 const {abs,sin,cos,max,min,PI,hypot}=Math;
 const radius=.319;
@@ -19,7 +19,7 @@ export function leanLimit(p,value){
 }
 export function ceiling(p){
  let y=1e3;
- for(const b of solids)if(b.y>p.y+1.74&&b.y<y&&p.x>b.l-radius&&p.x<b.r+radius&&p.z>b.n-radius&&p.z<b.f+radius)y=b.y;
+ for(const b of nearbySolids(p.x))if(b.y>p.y+1.74&&b.y<y&&p.x>b.l-radius&&p.x<b.r+radius&&p.z>b.n-radius&&p.z<b.f+radius)y=b.y;
  for(const a of roofs)if(a.covers(p.x,p.z)){
   const underside=a.height(p.x,p.z)-.088;
   if(underside>=p.y+1.74)y=min(y,underside)
@@ -81,7 +81,7 @@ export function ledge(p,foes=[]){
   if(c)return c
  }
  let near=[];
- for(let b of solids){
+ for(let b of nearbySolids(p.x)){
   if(!allowed.has(b.kind)||b.top<p.y+.39||b.top>p.y+2.045||b.y>p.y+2||abs(p.x-b.x)>b.w*.5+1.55||abs(p.z-b.z)>b.d*.5+1.55)continue;
   let ax=abs(dx)>.001?(p.x-(dx>0?b.l:b.r))/-dx:-1;
   let az=abs(dz)>.001?(p.z-(dz>0?b.n:b.f))/-dz:-1;

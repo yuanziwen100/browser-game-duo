@@ -1,3 +1,5 @@
+import {fieldView} from './field-view.js';
+import {coreView} from './core-view.js';
 import {portraitStudio} from './dossier.js';
 import {climbView} from './clamber.js';
 import {T,V,P,TAU,mesh,group,box,rod,tube,steel,tile,batch,shade,plane,plate,ink,halo,glow,egg,paint,decal,form,ring} from './kit.js';
@@ -10,6 +12,7 @@ import {mods,stations,gate} from './layout.js';
 import {clamp,fade,mix,step,damp,planar,wrap} from './math.js';
 const {sin,cos,exp,min,max,sqrt,abs}=Math;
 function interactables(scene,m){
+ const crystal=coreView(scene,m);
  const pickups=mods.map(({x,z},i)=>{
   const a=group(scene,x,.572,z);
   box(a,m.lime,0,0,.264,.463,.018,.022);
@@ -59,7 +62,8 @@ function interactables(scene,m){
  const beaconLight=glow(relay,0xc9f624,0,1.22,0,.95,.95,.65,m.soft)
  let lamp=glow(scene,0xd6ff59,0,.39,34.29,1.87,1.87,.66,m.soft);
  return g=>{
-  pickups.forEach((a,i)=>a.visible=!g.owned[i]);papers.forEach((a,i)=>a.visible=!g.flags[i]&&!g.net?.beacon);
+  crystal(g);
+  pickups.forEach((a,i)=>a.visible=!g.owned[i]&&!g.net?.core);papers.forEach((a,i)=>a.visible=!g.flags[i]&&!g.net?.beacon&&!g.net?.core);
   relay.visible=!!g.net?.beacon
   if(relay.visible){
    const {beacon,owner}=g.net
@@ -93,8 +97,10 @@ function workshop(r,pp,item,t){
   pp.begin();r.render(studio,quad);r.clearDepth();r.render(item.scene,item.lens);pp.finish({t,bench:true})
  }
 }
-export async function createStage(canvas,settings){
- const env=await environment(canvas,settings);
+export async function createStage(canvas,settings,progress=async()=>{}){
+ const env=await environment(canvas,settings,progress);
+ await progress('正在准备光照和天气',.83);
+ const field=fieldView(env,settings);
  const {cam,r,scene,item,pp,m,camp,t}=env;
  const climb=climbView(scene,m),actors=crew(scene,m),fx=effects(scene,m),world=interactables(scene,m),rain=monsoon(scene,m),studio=workshop(r,pp,item,t);
  const boatDriver=actors.figure(4,false);boatDriver.o.position.set(.647,.535,.545);boatDriver.o.rotation.y=P/2;
@@ -107,12 +113,19 @@ export async function createStage(canvas,settings){
  let attack=0,clock=0,lastMode='',startG=null,benchTime=0;
  function resize(q=settings.quality){quality=q;env.resize(q)}
  function clean(clearActors=true){
-  fx.clean();item.reset();kick=punch=handV=pulseV=flame=sx=sy=roll=hurt=shake=bump=attack=0;
+  field.clean();item.prop.visible=true;fx.clean();item.reset();kick=punch=handV=pulseV=flame=sx=sy=roll=hurt=shake=bump=attack=0;
   if(clearActors)actors.clear()
  }
  function event(e,g=startG){
    if(!g)return;
    fx.event(e,g,cam);
+   field.event(e.type==='detonate'&&e.at?{type:'pulse',at:{...e.at,y:e.at.y+.54},radius:5.65}:e);
+   if(e.type==='pulse'&&e.at){
+    const dist=cam.position.distanceTo(e.at);
+    if(dist<10)shake=max(shake,.92*(1-dist/10))
+   }
+   if(e.type==='detonate')shake=max(shake,.97);
+   if(e.type==='swing'&&!e.foe)roll+=.3;
    if(e.type==='shot'){
      item.glint(g.time,fade(g.p.aim));
      let a=e.amp*(e.first?1.13:.94);
@@ -126,6 +139,7 @@ export async function createStage(canvas,settings){
   sx=clamp(sx+dx*.0091,-1,1);sy=clamp(sy+dy*.0091,-1,1)
  }
  function draw(g,dt,mode='play',opts={}){
+   if(lastMode==='play'&&mode!=='play'){field.clean();item.prop.visible=true}
    startG=g;lastMode=mode;
    elapsed+=dt;
    if(passenger)passenger.o.visible=mode==='ending';
@@ -183,6 +197,7 @@ export async function createStage(canvas,settings){
     roll:roll*motion,fall:clamp(-p.vy/7.7,-1,1)*motion,dip:p.dip*motion,kick:clamp(kick,-.37,1.26)*(.77+.23*motion),
     punch:clamp(punch,-.37,1.29),flame:clamp(flame/.044),sx:sx*motion,sy:sy*motion,reload:rld,swap:sin(P*p.swap/.436),lightAngle:-p.yaw
    };
+   hand.field=field.update(g,dt);item.prop.visible=!hand.field;
    env.draw(t,g.stat.scope&&A>.66?null:hand,{t,hurt:Math.min(.84,.127*step(46,4,p.hp)+hurt*.527),focus:A,dash:p.run*.296+attack*.093*motion,flash:flame*.115});
    shake*=exp(-dt*21);hurt*=exp(-dt*5.61);bump*=exp(-dt*17);attack*=exp(-dt*34);
    roll*=exp(-dt*24);sx*=exp(-dt*12);sy*=exp(-dt*13);flame=max(0,flame-dt)

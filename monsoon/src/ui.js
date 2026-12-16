@@ -1,3 +1,4 @@
+import {pointerIcons} from './cursor.js';
 import {mapContent,drawMap} from './map.js';
 import {mods,slots,stations,models,specs,clamp,random} from './layout.js';
 import {levels,clock} from './game.js';
@@ -8,7 +9,7 @@ export function storeValue(k,value){try{localStorage.setItem('monsoon.demo.'+k,J
 export function readValue(k,d){try{return JSON.parse(localStorage.getItem('monsoon.demo.'+k))??d}catch{return d}}
 export function settingsInitial(){
  let a=readValue('options',{});let touch=matchMedia('(pointer:coarse)').matches;
- return {muted:!!a.muted,radio:a.radio!==false,volume:clamp(+a.volume||a.volume===0?+a.volume:.76),sensitivity:clamp(+a.sensitivity||1,.28,2.2),motion:a.motion!==false,
+ return {pointer:[0,1,2].includes(a.pointer)?a.pointer:0,reticle:[0,1,2].includes(a.reticle)?a.reticle:0,muted:!!a.muted,radio:a.radio!==false,volume:clamp(+a.volume||a.volume===0?+a.volume:.76),sensitivity:clamp(+a.sensitivity||1,.28,2.2),motion:a.motion!==false,
   quality:[0,1,2].includes(a.quality)?a.quality:touch?0:1,level:[0,1,2].includes(a.level)?a.level:1,numbers:!!a.numbers,music:a.music!==false,kind:Number.isInteger(a.kind)&&models[a.kind]?a.kind:0}
 }
 export function backdrop(){
@@ -133,30 +134,36 @@ function slider(label,key,v,minimum=0,maximum=100){
 }
 export function panel(name,settings,g,fromMenu,coarse){
  let title,html='';
- if(name==='map'){title='行动地图';html=mapContent(g)}else if(name==='settings'){
+ if(name==='map'){title=g.net?.core?'灰渡港战术地图':'行动地图';html=mapContent(g)}else if(name==='settings'){
   title='设置';let a=settings;
   html='<div class="settings">'+optionRow('行动难度','level',levels.map(o=>o.name),a.level)+'<div id="difficultyText">'+levels[a.level].desc+(fromMenu?'':'　·　下一局生效')+'</div>'+
-  optionRow('画质','quality',['流畅','均衡','精细'],a.quality)+slider('视角灵敏度','sensitivity',Math.round(a.sensitivity*100),28,220)+slider('音量','volume',Math.round(a.volume*100))+
+  optionRow('画质','quality',['流畅','均衡','精细'],a.quality)+
+  optionRow('鼠标指针'+pointerIcons(a.pointer),'pointer',['标准','加大','系统'],a.pointer)+
+  optionRow('准星','reticle',['十字','微点','圆环'],a.reticle)+slider('视角灵敏度','sensitivity',Math.round(a.sensitivity*100),28,220)+slider('音量','volume',Math.round(a.volume*100))+
   checkRow('中文无线电','radio',a.radio)+checkRow('行动配乐','music',a.music)+checkRow('镜头晃动','motion',a.motion)+checkRow('伤害数字','numbers',a.numbers)+'</div>'
  }else if(name==='guide'){
   title='操作指南';
   const bindings=coarse?[
-    ['移动','左侧摇杆'],['转动视角','滑动右侧'],['开火','按住 ◎'],['使用或拾取','互动'],['装配','右上角武器图标'],['左右探头','按住左探 / 右探'],['翻越与攀爬','靠近后按跳跃'],['暂停 / 地图','右上角']
-  ]:[['移动','W A S D'],['转动视角','鼠标 / 方向键'],['开火','左键 / V'],['瞄准','按住右键'],['拾取或互动','F'],['武器库','Tab / B'],['快跑','按住 Shift'],['跳跃 / 攀爬','空格'],['换弹','R'],['切换武器','1 / 2 / 3'],['蹲下或站起','C'],['左右探头','按住 Q / E'],['行动地图','M'],['暂停','P / Esc']];
-  const goal=g.net?.beacon?'靠近信标按 F 接通，守住 12 秒或让对方全员出局。两队同时靠近会中断倒计时。先拿 5 分获胜。':'地方军阀洛昆控制了湄岚河口。夺取赤鹫军的两份转运记录，击败洛昆，回码头撤离。<br>河岸木屋和北侧仓库可按任意顺序前往。'
-  if(g.net&&!coarse)bindings.push(['记分板','按住 N'],['请求集合','G'])
+    ['移动','左侧摇杆'],['转动视角','滑动右侧'],['开火','按住 ◎'],['使用或拾取','互动'],['下包或拆包','按住互动'],['随身物品','背包'],['装配','右上角武器图标'],['左右探头','按住左探 / 右探'],['翻越与攀爬','靠近后按跳跃'],['暂停 / 地图','右上角']
+  ]:[['移动','W A S D'],['转动视角','鼠标 / 方向键'],['开火','左键 / V'],['瞄准','按住右键'],['拾取或互动','F'],['下包或拆包','按住 F'],['行动背包','I'],['手雷 / 近战 / 恢复','4 / 5 / 6'],['武器库','Tab / B'],['快跑','按住 Shift'],['跳跃 / 攀爬','空格'],['换弹','R'],['切换武器','1 / 2 / 3'],['蹲下或站起','C'],['左右探头','按住 Q / E'],['行动地图','M'],['暂停','P / Esc']];
+  const live=fromMenu?null:g?.net;
+  const goal=live?.core?'灰渡港 · 进攻方可选择 A 水塔广场或 B 西岸货场。停下后按住互动键 3 秒下包。防守方有 32 秒，靠近爆破包按住互动键 4 秒拆包。':live?.beacon?'靠近信标按 F 接通，守住 12 秒或让对方全员出局。两队同时靠近会中断倒计时。先拿 5 分获胜。':'地方军阀洛昆控制了湄岚河口。夺取赤鹫军的两份转运记录，击败洛昆，回码头撤离。<br>河岸木屋和北侧仓库可按任意顺序前往。'
+  if(live&&!coarse)bindings.push(['记分板','按住 N'],['请求集合','G'])
   html='<p class="panelNote">'+goal+'</p>'+
     '<div class="guide">'+bindings.map(([a,b])=>'<div><span>'+a+'</span><kbd>'+b+'</kbd></div>').join('')+'</div>'+
-    '<p class="guideNote">'+(g.net?'联机时打开菜单或装配页，行动仍在继续。':'靠近配件箱互动即可拾取，装配时行动暂停。地图可以追踪配件。')+'<br>面对低屋檐、沙袋、箱子或黄色梯子，按跳跃键翻越或攀爬。离开战斗后生命会自动恢复。'+(coarse?'':'<br>如果鼠标无法锁定，可拖动转向，左键点按或按住开火，也可用 V 开火。')+'</p>'
+    '<p class="guideNote">'+(live?(g.training?'打开菜单、地图和背包时暂停演练。':'联机时打开菜单、地图和背包，行动仍在继续。'):'靠近配件箱互动即可拾取，装配时行动暂停。地图可以追踪配件。')+'<br>面对低屋檐、沙袋、箱子或黄色梯子，按跳跃键翻越或攀爬。靠近地面物品互动即可拾取。'+(coarse?'':'<br>如果鼠标无法锁定，可拖动转向，左键点按或按住开火，也可用 V 开火。')+'</p>'
  }else if(name==='pause'&&g.net){
-  title='联机菜单';
-  html='<p class="panelNote">对局仍在继续　 /　'+(g.net.beacon?'夺讯对抗':'合作战役')+'　 /　'+clock(g.time)+'</p>'+
-   '<div class="rows">'+button('resume','继续行动','',true)+button('map','行动地图','compass')+button('bench','武器库','item')+button('guide','操作指南','compass')+button('settings','设置','gear')+button('exit',g.owner?'结束对局':'离开房间')+'</div>'
+  title=g.training?'演练暂停':'联机菜单';
+  html='<p class="panelNote">'+(g.training?'演练已暂停':'对局仍在继续')+'　 /　'+(g.net.core?'爆破模式 · 灰渡港':g.net.beacon?'夺讯对抗':'合作战役')+'　 /　'+clock(g.time)+'</p>'+
+   '<div class="rows">'+button('resume','继续行动','',true)+button('map',g.net?.core?'战术地图':'行动地图','compass')+button('bag','行动背包','diamond')+button('bench','武器库','item')+button('guide','操作指南','compass')+button('settings','设置','gear')+button('exit',g.training?'退出演练':g.owner?'结束对局':'离开房间')+'</div>'
  }else if(name==='pause'){
   title='行动暂停';
   html='<p class="panelNote">湄岚河口　 /　'+levels[g.level].name+'　 /　'+clock(g.time)+'</p>'+
    '<div class="mission">'+stations.map((s,i)=>'<div class="'+(g.flags[i]?'done':'')+'"><b>'+s.code+'</b><strong>'+s.name+'</strong><small>'+(g.flags[i]?'已取得'+s.file:'夺取'+s.file)+'</small></div>').join('')+'</div>'+
-   '<div class="rows">'+button('resume','继续行动','',true)+button('map','行动地图','compass')+button('bench','武器库','item')+button('guide','操作指南','compass')+button('settings','设置','gear')+button('exit','返回主菜单')+'</div>'
+   '<div class="rows">'+button('resume','继续行动','',true)+button('map',g.net?.core?'战术地图':'行动地图','compass')+button('bag','行动背包','diamond')+button('bench','武器库','item')+button('guide','操作指南','compass')+button('settings','设置','gear')+button('exit','返回主菜单')+'</div>'
+ }else if(name==='exit'&&g.training){
+  title='退出本回合演练？';
+  html='<div class="rows">'+button('resume','继续演练','',true)+button('quitDrill','返回爆破模式')+'</div>'
  }else if(name==='exit'&&g.net){
   title=g.owner?'结束当前对局？':'离开房间？';
   html='<p class="panelNote">'+(g.owner?'返回大厅后队友仍在房里。关闭房间会断开所有连接。':'离开后将退出本局，需等下一局才能重新加入。')+'</p><div class="rows">'+button('resume','继续行动','',true)+(g.owner?button('stopMatch','全员返回大厅'):'')+button('quitRoom',g.owner?'关闭房间':'离开房间')+'</div>'

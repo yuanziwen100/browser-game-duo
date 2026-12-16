@@ -27,7 +27,7 @@ function prepareMarkup(){
  '<div id="connectChoice"><span>连接方式</span><div class="netSelect"><button data-room="lan">局域网</button><button data-room="internet">互联网</button></div></div>'+
  '<p id="netExplain"></p></div>'+
  '<div class="netOptions"><div class="newRoom"><h3>创建房间</h3><div class="netSelect">'+
- '<button data-room="relay">夺讯对抗</button><button data-room="story">合作战役</button></div>'+
+ '<button data-room="bomb">爆破模式</button><button data-room="relay">夺讯对抗</button><button data-room="story">合作战役</button></div>'+
  '<p id="operation"></p><button id="openRoom" class="primary" data-room="host"><span>创建房间</span><svg><use href="#i-go"/></svg></button></div>'+
  '<div class="friendRoom"><h3>加入好友</h3><div><input id="invite" spellcheck="false" autocomplete="off" autocapitalize="off" maxlength="64" aria-label="好友邀请码">'+
  '<button data-room="join" id="joinRoom"><span>加入</span><svg><use href="#i-go"/></svg></button></div></div></div></div>'+
@@ -42,18 +42,18 @@ function prepareMarkup(){
 }
 export function multiplayer({settings,enter,begin,respond,leave}){
  prepareMarkup()
- let transport=lan?'lan':'internet',mode='relay',peer=null,worker=null,host=false
+ let transport=lan?'lan':'internet',mode='bomb',peer=null,worker=null,host=false
  let id=-1,active=false,form='setup',generation=0,period=0,bridge=null
  let values=[],index=0,rtt=0,stamp=0,warn=0,pulse=0,expires=0
  let lastBoard='',lastFailure=''
  const myself=key()
  function explain(){
   reveal('#connectChoice',!!lan)
-  for(let n of ['lan','internet','relay','story'])press('[data-room="'+n+'"]',transport===n||mode===n)
+  for(let n of ['lan','internet','bomb','relay','story'])press('[data-room="'+n+'"]',transport===n||mode===n)
   const local=transport==='lan'
   set('#netExplain',local?'两台电脑连同一局域网即可，房主退出后房间关闭。':'通过公共服务找到房间，再由玩家电脑直接传输游戏数据。房主需保持游戏在前台。'+(lan?'':'桌面版还支持局域网。'))
   $('#invite').placeholder=local?'粘贴房主发来的完整邀请码':'输入 10 位房间号'
-  set('#operation',mode==='relay'?'2 – 10 人　接通信标，守住 12 秒。先拿 5 分的队伍获胜。':'2 – 4 人　收集两份转运记录，完成任务后全队在码头会合。')
+  set('#operation',mode==='bomb'?'2 – 10 人　灰渡港 · 进攻方选择 A 或 B 下包，防守方阻止或拆包。先拿 5 分获胜。':mode==='relay'?'2 – 10 人　接通信标，守住 12 秒。先拿 5 分的队伍获胜。':'2 – 4 人　收集两份转运记录，完成任务后全队在码头会合。')
  }
  function screen(name,error=''){
   form=name
@@ -77,7 +77,7 @@ export function multiplayer({settings,enter,begin,respond,leave}){
   if(bridge||form!=='room'){
    enter();screen('room');bridge=null;period=0;lastBoard=''
   }
-  const finished=m.stage==='end',relay=m.mode==='relay'
+  const finished=m.stage==='end',relay=m.mode!=='story'
   const own=m.players.find(r=>r[0]===id)
   const count=m.players.filter(r=>r[3]).length
   set('#onlineCount','队员  '+count+' / '+modes[m.mode].limit)
@@ -85,7 +85,7 @@ export function multiplayer({settings,enter,begin,respond,leave}){
   const result=relay?(m.winner===-1?'双方战平':teams[m.winner]+'队胜利'):'撤离成功'
   set('#roomTitle',finished?result:modes[m.mode].name)
   set('#activeRules',finished&&relay?('灰鹭  '+m.wins[0]+'  ∶  '+m.wins[1]+'  红隼'):(transport==='lan'?'局域网':'互联网')+'　 /　'+modes[m.mode].name)
-  set('#lobbyRules',relay?'按 F 接通信标，守住 12 秒或让对方全员出局。每回合 90 秒，四回合后换边，先拿 5 分获胜。':'先取回两份记录，最后一起回到南侧码头。队员出局 5 秒后会在最近的检查点重返。')
+  set('#lobbyRules',m.mode==='bomb'?'灰渡港　/　进攻方在 A 或 B 点按住 F 3 秒下包，防守方按住 F 4 秒拆包。四回合后换边，先拿 5 分获胜。':relay?'按 F 接通信标，守住 12 秒或让对方全员出局。每回合 90 秒，四回合后换边，先拿 5 分获胜。':'先取回两份记录，最后一起回到南侧码头。队员出局 5 秒后会在最近的检查点重返。')
   let html=''
   for(let t=0;t<(relay?2:1);t++){
    const rows=m.players.filter(a=>a[2]===t)
@@ -229,14 +229,14 @@ export function multiplayer({settings,enter,begin,respond,leave}){
   if(k==='kick')return send({t:'kick',id:Number(b.dataset.peer)})
   if(k==='copy')return copy()
   if(k==='change'){index=(index+1)%values.length;displayCode();return}
-  if(k==='story'||k==='relay')mode=k;else if(k==='lan'||k==='internet')transport=k
+  if(k==='story'||k==='relay'||k==='bomb')mode=k;else if(k==='lan'||k==='internet')transport=k
   explain()
  })
  $('#roomCode').onclick=()=>$('#roomCode').select()
  $('#invite').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();connect(false)}})
  addEventListener('pagehide',end)
  return {
-  enter(){enter();screen('setup')},back:askLeave,close:closeRoom,
+  enter(preferred){if(Object.hasOwn(modes,preferred))mode=preferred;enter();screen('setup')},back:askLeave,close:closeRoom,
   get playing(){return !!bridge},get owner(){return host},
   get connected(){return active},get period(){return period},
   update(dt,inputs){bridge?.advance(dt,inputs)},

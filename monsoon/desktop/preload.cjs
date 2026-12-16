@@ -15,3 +15,13 @@ contextBridge.exposeInMainWorld('monsoonLan',{
  drop(id){return action('drop',id)},
  close(){return action('close')}
 })
+
+let progress
+ipcRenderer.on('update:progress',(_event,info)=>progress?.(info))
+contextBridge.exposeInMainWorld('monsoonUpdates',{
+ check(){return ipcRenderer.invoke('update:request','check')},
+ apply(){return ipcRenderer.invoke('update:request','apply')},
+ listen(fn){progress=typeof fn==='function'?fn:null},
+ ready(){ipcRenderer.send('update:ready')},
+ failed(){ipcRenderer.send('update:failed')}
+})

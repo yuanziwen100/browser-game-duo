@@ -1,3 +1,8 @@
+import {backpack} from './bag.js';
+import {updatePanel} from './update-ui.js';
+import {tactics} from './tactics.js';
+import {pointers} from './cursor.js';
+import {training} from './net/drill.js';
 import {multiplayer} from './net/lobby.js';
 import {galleryInput} from './dossier.js';
 import {Mission,levels} from './game.js';
@@ -14,6 +19,41 @@ let departureTime=0,lastTime=performance.now(),lastCover=0,tapUntil=0,lastTouch=
 const coarse=matchMedia('(pointer:coarse)').matches;
 const control={touch:coarse,mx:0,mz:0,fire:false,aim:false,tap:false,stick:null,drag:null,get lock(){return document.pointerLockElement===app}};
 const savedLevel=()=>settings.level;
+let drill=null,thumbs=false,bagPaused=false,pingAt=0;
+const updater=updatePanel(()=>setMode('updates'),back,notify);
+const packs=backpack($('#bag'),()=>g,closeBag,notify,audio);
+const briefing=tactics($('#tactics'),settings,startDrill);
+function stopDrill(){drill?.stop();drill=null}
+function startDrill(side,scenario){
+ audio.enable();
+ withStage(()=>{
+  audio.silence();stopDrill();
+  drill=training({side,scenario,settings,respond,begin(){
+   worldInit();play();return g
+  },finish(result){
+   drill=null;audio.silence();fromMenu=true;
+   setMode('tactics');briefing.show(result);
+   audio.cue(result.winner===result.side?'install':'close')
+  }})
+ })
+}
+function openBag(){
+ if(mode!=='play'&&!(mode==='panel'&&page==='pause'))return;
+ bagPaused=mode==='panel';setMode('bag');packs.open();audio.cue('bagOpen')
+}
+function closeBag(){audio.cue('bagClose');play()}
+function hotTool(id){
+ if(id===3)g.manage('heal',g.bag.indexOf(3));
+ else g.manage('tool',g.p.tool===id?0:id)
+}
+function corePing(){
+ const b=g.net?.core;
+ if(!b||b.state!=='armed'||g.net.stage!=='active'||g.net.pause||g.time<pingAt)return;
+ const distance=Math.hypot(b.x-g.p.x,b.z-g.p.z);
+ const side=Math.sin(Math.atan2(b.x-g.p.x,g.p.z-b.z)+g.p.yaw);
+ pingAt=g.time+(b.clock<=4?.29:b.clock<11?.55:1.02);
+ audio.cue('beep',{distance},side*.84)
+}
 const multi=multiplayer({
  settings,respond,
  enter(){
@@ -33,7 +73,7 @@ function notify(s,ms=2200){
  clearTimeout(oldNotice);$('#notice').textContent=s;$('#notice').hidden=false;oldNotice=setTimeout(()=>$('#notice').hidden=true,ms)
 }
 function persist(){
- storeValue('options',settings);audio.update();
+ storeValue('options',settings);audio.update();pointers(settings.pointer);
  $('#soundGlyph').setAttribute('href',settings.muted||settings.volume===0?'#i-mute':'#i-audio');
  $('.utilities [data-act="mute"]').setAttribute('aria-label',settings.muted?'开启声音':'静音')
 }
@@ -62,6 +102,7 @@ function setMode(next){
  $('#bench').hidden=mode!=='bench';
  $('#gallery').hidden=mode!=='gallery';gallery.clear();
  $('#room').hidden=mode!=='room';
+ for(let id of ['bag','tactics','updates'])$('#'+id).hidden=mode!==id;
  touch.hidden=!control.touch;
  $('#notice').hidden=true;lastTime=performance.now();
 }
@@ -81,12 +122,12 @@ function withStage(action){
  pending=action;$('#loading').hidden=false
 }
 function worldInit(){
- g=new Mission(savedLevel(),respond,settings.kind);overlay.reset();stage?.clean();lag=0;showTip=false;
+ pingAt=0;g=new Mission(savedLevel(),respond,settings.kind);overlay.reset();stage?.clean();lag=0;showTip=false;
 }
 function start(){
  audio.enable();
  withStage(()=>{
-  audio.silence();worldInit();play()
+  audio.silence();stopDrill();worldInit();play()
  })
 }
 function play(){
@@ -96,11 +137,17 @@ function openBench(id){
  let origin=mode;
  withStage(()=>{
   benchMenu=origin==='menu';benchFromPause=origin==='panel';
+  if(!thumbs){stage.thumbnails(editor.canvases);thumbs=true}
   editor.open(g,benchMenu,id);setMode('bench');audio.cue('open')
  })
 }
 function back(){
+ if(mode==='bag'){
+  if(bagPaused){audio.cue('bagClose');showPanel('pause')}else closeBag();
+  return
+ }
  audio.cue('close');
+ if(mode==='updates'||mode==='tactics'){fromMenu=true;setMode('menu');return}
  if(mode==='room'){multi.back();return}
  if(mode==='gallery'){fromMenu=true;setMode('menu')}
  else if(mode==='bench'){
@@ -125,6 +172,11 @@ function act(name){
  audio.enable();
  if(!['start','mute','equip','bench','back'].includes(name))audio.cue('ui');
  switch(name){
+  case 'update':updater();break;
+  case 'bag':openBag();break;
+  case 'tactics':fromMenu=true;setMode('tactics');briefing.show();break;
+  case 'bombOnline':withStage(()=>multi.enter('bomb'));break;
+  case 'quitDrill':stopDrill();audio.silence();worldInit();fromMenu=true;setMode('tactics');briefing.show();break;
   case 'online':withStage(()=>multi.enter());break;
   case 'quitRoom':multi.close();break;
   case 'stopMatch':multi.stop();break;
@@ -133,7 +185,7 @@ function act(name){
   case 'back':back();break;
   case 'resume':play();break;
   case 'exit':showPanel('exit');break;
-  case 'menu':audio.silence();fromMenu=true;setMode('menu');break;
+  case 'menu':stopDrill();audio.silence();fromMenu=true;setMode('menu');break;
   case 'map':showPanel('map');break;
   case 'settings':case 'guide':showPanel(name,mode==='menu'||mode==='panel'&&fromMenu);break;
   case 'bench':openBench();break;
@@ -162,7 +214,14 @@ function respond(e){
   case 'station':audio.cue('station',g.progress===2?2:e.id);break;
   case 'lost':showPanel('lost');audio.cue('lost');break;
   case 'win':showPanel('won');audio.cue('win');break;
-  case 'message':break;
+  case 'message':if(mode==='bag')notify(e.text);break;
+  case 'pulse':case 'swing':case 'pulseThrow':case 'detonate':{
+   const o=e.at||e.foe;
+   const distance=o?Math.hypot(o.x-g.p.x,o.z-g.p.z):e.distance||0;
+   const side=o?Math.sin(Math.atan2(o.x-g.p.x,g.p.z-o.z)+g.p.yaw)*.87:pan;
+   audio.cue(e.type,{distance},side);break
+  }
+  case 'armed':pingAt=g.time+.67;audio.cue('armed');break;
   default:audio.cue(e.type,0,pan)
  }
 }
@@ -195,8 +254,10 @@ function keydown(e){
  if(pending)return;
  if(k==='Enter'&&e.target.closest?.('button')){e.target.closest('button').click();return}
  if(mode==='menu'){
-   if(k==='Enter'||k==='Space')act('start');else if(k==='KeyB')act('bench');else if(k==='KeyH')act('guide');else if(k==='KeyI')act('gallery');else if(k==='KeyL')act('online');return
+   if(k==='Enter'||k==='Space')act('start');else if(k==='KeyB')act('bench');else if(k==='KeyH')act('guide');else if(k==='KeyI')act('gallery');else if(k==='KeyL')act('online');else if(k==='KeyT')act('tactics');return
  }
+ if(mode==='bag'){if(k==='KeyI')back();else packs.key(k);return}
+ if(mode==='tactics'){if(k==='KeyT')back();return}
  if(mode==='gallery'){if(k==='KeyI')back();else gallery.key(k);return}
  if(mode==='panel'){
    if(k==='KeyM'&&page==='map')play();
@@ -205,6 +266,7 @@ function keydown(e){
    else if(k==='Enter'&&page==='lost')act('respawn');
    else if(k==='Enter'&&page==='won')act('again');
    else if(k==='KeyH'&&page==='guide')back();
+   else if(k==='KeyI'&&page==='pause')openBag();
    else if(k==='KeyB'&&page==='pause')openBench();return
  }
  if(mode==='bench'){
@@ -218,12 +280,14 @@ function keydown(e){
  else if(k==='KeyH')showPanel('guide');
  else if(k==='KeyM')showPanel('map');
  else if(k==='Tab'||k==='KeyB')openBench();
+ else if(k==='KeyI')openBag();
  else if(k==='KeyF')g.interact();
+ else if(/^Digit[456]$/.test(k))hotTool(Number(k.at(-1))-3);
  else if(k==='KeyR')g.reload();
  else if(k==='Space')g.jump();
  else if(/^Digit[123]$/.test(k))g.select(Number(k.at(-1))-1);
- else if(k==='KeyC'&&!g.p.climb){if(multi.playing)g.duck();else g.p.low=!g.p.low}
- else if(k==='KeyG'&&multi.playing)multi.gather();
+ else if(k==='KeyC'&&!g.p.climb){if(g.net)g.duck();else g.p.low=!g.p.low}
+ else if(k==='KeyG'&&g.net)(drill||multi).gather();
  else if(k==='KeyV')control.tap=true;
 }
 window.addEventListener('keydown',keydown);window.addEventListener('keyup',e=>keys.delete(e.code));
@@ -268,11 +332,11 @@ app.addEventListener('pointerdown',e=>{
     let k=b.dataset.pad;b.setPointerCapture(e.pointerId);
     if(k==='left'||k==='right')keys.add(k==='left'?'KeyQ':'KeyE');
     if(k==='dash')keys.add('ShiftLeft');
-    if(k==='low'&&!g.p.climb){if(multi.playing)g.duck();else g.p.low=!g.p.low;b.textContent=g.p.low?'站起':'蹲下'}
+    if(k==='low'&&!g.p.climb){if(g.net)g.duck();else g.p.low=!g.p.low;b.textContent=g.p.low?'站起':'蹲下'}
     if(k==='swap')g.cycle();
     if(k==='reload')g.reload();
     if(k==='jump')g.jump();
-    if(k==='use')g.interact();
+    if(k==='use'){keys.add('KeyF');g.interact()}
     if((k==='fire'||k==='aim')&&!control.drag)control.drag={id:e.pointerId,x:e.clientX,y:e.clientY,touch:true};
     if(k==='fire')control.fire=control.tap=true;
     if(k==='aim')control.aim=true;
@@ -334,6 +398,7 @@ function pointerup(e){
   if(b?.dataset.pad==='left')keys.delete('KeyQ');
   if(b?.dataset.pad==='right')keys.delete('KeyE');
   if(b?.dataset.pad==='dash')keys.delete('ShiftLeft');
+  if(b?.dataset.pad==='use')keys.delete('KeyF');
   if(b?.dataset.pad==='fire')control.fire=false;
   if(b?.dataset.pad==='aim')control.aim=false
  }
@@ -358,14 +423,18 @@ function advance(dt){
  }
  if(control.tap)tapUntil=g.time+.074;
  const prev=g.score.casts;
- const inputs={mx,mz,fire:control.fire||tapUntil>g.time||keys.has('KeyV'),aim:control.aim,run:keys.has('ShiftLeft')||keys.has('ShiftRight'),lean:(keys.has('KeyE')?1:0)-(keys.has('KeyQ')?1:0),touch:control.touch};
- control.tap=false;control.board=keys.has('KeyN');if(multi.playing)multi.update(dt,inputs);else g.advance(dt,inputs);if(g.score.casts!==prev||g.p.swap||g.p.reload)tapUntil=0
+ const inputs={mx,mz,use:keys.has('KeyF'),fire:control.fire||tapUntil>g.time||keys.has('KeyV'),aim:control.aim,run:keys.has('ShiftLeft')||keys.has('ShiftRight'),lean:(keys.has('KeyE')?1:0)-(keys.has('KeyQ')?1:0),touch:control.touch};
+ control.tap=false;control.board=keys.has('KeyN');
+ if(drill)drill.advance(dt,inputs);else if(multi.playing)multi.update(dt,inputs);else g.advance(dt,inputs);
+ if(g.score.casts!==prev||g.p.swap||g.p.reload||g.p.action)tapUntil=0;
+ corePing()
 }
 function frame(now){
  requestAnimationFrame(frame);
  let raw=Math.max(0,(now-lastTime)/1000),dt=Math.min(.0833,raw);lastTime=now;
  if(document.hidden)return;
  if(multi.playing&&mode!=='play')multi.update(dt,{});
+ if(mode==='bag')packs.render();
  if(mode==='menu'||mode==='panel'&&fromMenu){
   if(now-lastCover>=31){cover.draw(Math.min(.065,(now-lastCover)/1000));lastCover=now}
  }else if(mode==='gallery'){
@@ -393,21 +462,30 @@ function frame(now){
  }
  audio.tick(mode,g)
 }
-persist();cover.draw(.016);setMode('menu');requestAnimationFrame(frame);
+persist();cover.draw(.016);setMode('menu');$('#boot').hidden=true;requestAnimationFrame(frame);
+async function loading(label,value){
+ $('#loadText').textContent=label;$('#buildProgress').value=value;
+ if(pending&&!document.hidden)await new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));
+ else if(globalThis.scheduler?.yield)await scheduler.yield();
+ else await new Promise(resolve=>setTimeout(resolve,0))
+}
 async function init(){
  try{
-  stage=await createStage($('#world'),settings);
-  worldInit();stage.thumbnails(editor.canvases);
+  await loading('正在载入场景和人物',.18);
+  stage=await createStage($('#world'),settings,loading);
+  worldInit();
+  await loading('正在准备第一帧',.93);
   stage.draw(g,.016,'play');
-  ready=true;
+  ready=true;window.monsoonUpdates?.ready();
   $('#loading').hidden=true;
   const q=pending;pending=null;if(q)q();
   if(__DEBUG__)window.lab={get g(){return g},get state(){return {mode,page,ready}},stage,editor,settings,control,audio,overlay,multi,act,go:play,frame:advance};
  }catch(e){
   console.error(e);pending=null;$('#loading').hidden=true;
+  window.monsoonUpdates?.failed?.();
   fail='无法启动三维画面，请在支持 WebGL 2 的浏览器中打开并启用图形加速。';
   notify(fail,9900)
  }
 }
 $('#world').addEventListener('webglcontextlost',e=>{e.preventDefault();if(mode==='play')showPanel('pause');notify('图形连接中断，请重新打开试玩版。',15000)});
-requestAnimationFrame(()=>setTimeout(init,35));
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();

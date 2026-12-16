@@ -1,3 +1,4 @@
+import {inHarbor,blocks as portBlocks,harborBounds,portSurface} from './harbor-layout.js';
 import {makeRoofs} from './roofs.js';
 import {v3,dist,clamp,random} from './math.js';
 export {clamp,random};
@@ -168,7 +169,12 @@ for(let b of houses)for(let i of [0,1]){
 }
 mods.forEach(m=>block('loot',m.x,m.z,.8,.59,.54,'metal',m.id));
 stations.forEach(s=>block('station',s.x,s.z,1.55,.83,.9,'wood',s.id));
+export const nearbySolids=x=>inHarbor(x)?portBlocks:solids;
 export function inBounds(x,z,r=.36){
+ if(inHarbor(x)){
+  const {west,east,far,near}=harborBounds;
+  return x>west+r&&x<east-r&&z>far+r&&z<near-r
+ }
  return x>bounds.west+r&&x<bounds.east-r&&z>bounds.far+r&&(z<bounds.near-r||Math.abs(x)<2.27-r&&z<35.64-r)
 }
 export const onPier=(x,z)=>z>26.77&&Math.abs(x)<2.3||x<-21.82;
@@ -176,18 +182,18 @@ export const ground=()=>0;
 export const roofs=makeRoofs(houses);
 export function surfaceAt(p){
  const {x,y,z}=p;
- if(y<.03)return onPier(x,z)?'wood':'mud';
+ if(y<.03)return inHarbor(x)?portSurface(x,z):onPier(x,z)?'wood':'mud';
  for(const a of roofs)if(a.covers(x,z,.079)&&Math.abs(a.height(x,z)-y)<.063)return 'metal';
- for(const b of solids)if(Math.abs(y-b.top)<.036&&x>b.l-.32&&x<b.r+.32&&z>b.n-.32&&z<b.f+.32)return b.mat;
+ for(const b of nearbySolids(x))if(Math.abs(y-b.top)<.036&&x>b.l-.32&&x<b.r+.32&&z>b.n-.32&&z<b.f+.32)return b.mat;
  return 'mud'
 }
 export function solidAt(x,y,z,r=.33,height=1.77){
  if(!inBounds(x,z,r))return true;
- for(let b of solids)if(x>b.l-r&&x<b.r+r&&z>b.n-r&&z<b.f+r&&y<b.top-.019&&y+height>b.y+.03){
+ for(let b of nearbySolids(x))if(x>b.l-r&&x<b.r+r&&z>b.n-r&&z<b.f+r&&y<b.top-.019&&y+height>b.y+.03){
   if(b.sheet&&y>=b.sheet.height(x,z)-.054)continue;
   return true
  }
- if(y+height>2.17)for(const a of roofs){
+ if(!inHarbor(x)&&y+height>2.17)for(const a of roofs){
   if(!a.covers(x,z))continue;
   const top=a.height(x,z);
   if(y<top-.054&&y+height>top-.078)return true
@@ -196,9 +202,9 @@ export function solidAt(x,y,z,r=.33,height=1.77){
 }
 export function supportAt(x,y,z,r=.319){
  let h=0;
- for(let b of solids)if(!b.sheet&&b.top<=y+.03&&b.top>h&&x>b.l-r&&x<b.r+r&&z>b.n-r&&z<b.f+r)h=b.top;
+ for(let b of nearbySolids(x))if(!b.sheet&&b.top<=y+.03&&b.top>h&&x>b.l-r&&x<b.r+r&&z>b.n-r&&z<b.f+r)h=b.top;
  // The steepest roof rises < 4 cm during one simulation step.
- if(y>2.12)for(const a of roofs){
+ if(!inHarbor(x)&&y>2.12)for(const a of roofs){
   if(!a.covers(x,z,.072))continue;
   const top=a.height(x,z);if(top<=y+.054&&top>h)h=top
  }
@@ -207,7 +213,7 @@ export function supportAt(x,y,z,r=.319){
 export function worldRay(x,y,z,dx,dy,dz,range=110,skip='',impact=null){
  let dist=range,normal=0,surface='air',block=null;
  let ix=1/(Math.abs(dx)<1e-8?1e-8:dx),iy=1/(Math.abs(dy)<1e-8?1e-8:dy),iz=1/(Math.abs(dz)<1e-8?1e-8:dz);
- for(const b of solids){
+ for(const b of nearbySolids(x)){
   if(b.kind===skip)continue;
   const u=(b.l-x)*ix,v=(b.r-x)*ix,a=(b.n-z)*iz,c=(b.f-z)*iz;
   const X=Math.min(u,v),Z=Math.min(a,c);let start=Math.max(0,X,Z),end=Math.min(dist,Math.max(u,v),Math.max(a,c));
@@ -216,14 +222,14 @@ export function worldRay(x,y,z,dx,dy,dz,range=110,skip='',impact=null){
   start=Math.max(start,Y);if(start>Math.min(end,Math.max(l,t)))continue;
   dist=start;block=b;surface=b.mat;normal=X===start?(dx>0?-1:1):Y===start?(dy>0?-2:2):(dz>0?-3:3)
  }
- if(y>2.16||y+dy*dist>2.16)for(const a of roofs){
+ if(!inHarbor(x)&&(y>2.16||y+dy*dist>2.16))for(const a of roofs){
   if(a.kind===skip)continue;
   const hit=a.intersection(x,y,z,dx,dy,dz,dist);
   if(hit<dist){dist=hit;normal=dy<=0?2:-2;surface=a.mat;block=a}
  }
  if(dy<-.00001&&-y/dy<dist){
   dist=-y/dy;normal=2;block=null;let px=x+dx*dist,pz=z+dz*dist;
-  surface=onPier(px,pz)&&inBounds(px,pz,0)?'wood':px<-22.13||pz>28.54?'water':'mud';
+  surface=inHarbor(x)?portSurface(px,pz):onPier(px,pz)&&inBounds(px,pz,0)?'wood':px<-22.13||pz>28.54?'water':'mud';
   if(surface==='water')dist=Math.min(range,dist-.157/dy)
  }
  if(impact){impact.normal=normal;impact.surface=surface;impact.block=block}

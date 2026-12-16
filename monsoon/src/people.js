@@ -4,7 +4,7 @@ import * as T from 'three';
 import {step} from './math.js';
 import palette from '../blender/materials.json';
 export async function loadPeople(){
- const gz=Uint8Array.from(atob(ART.people),x=>x.charCodeAt(0));
+ const gz=Uint8Array.fromBase64?Uint8Array.fromBase64(ART.people):Uint8Array.from(atob(ART.people),x=>x.charCodeAt(0));
  const stream=new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'));
  const bytes=await new Response(stream).arrayBuffer();
  const data=new DataView(bytes),len=data.getUint32(0,true);

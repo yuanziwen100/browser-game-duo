@@ -1,5 +1,9 @@
 import {clamp,wrap,fade,step,planar,targetYaw,fmtTime} from './math.js';
 import {stations,mods,gate} from './layout.js';
+import {names,countIn} from './inventory.js';
+import {sites,sector} from './harbor-layout.js';
+import {role} from './net/demolition.js';
+import {plotPort,assignment,before} from './port-map.js';
 import {teams,POINTS,SECURE} from './net/rules.js';
 const {sin,cos,max,min,PI,abs,round,floor}=Math;
 const font='"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif',lime='#d5fa36',red='#ff5a33',white='#f9f9f4';
@@ -50,13 +54,16 @@ export function hud(canvas,settings){
     hit=.185;critical=e.critical;kill=e.dead;
     if(e.dead){
      score=.923;chain=e.chain;
-     victim=g.net?.mode==='relay'?g.net.players.find(row=>row[0]+1000===e.foe.id)?.[1]||'对手':
+     victim=g.net&&g.net.mode!=='story'?g.net.players.find(row=>row[0]+1000===e.foe.id)?.[1]||'对手':
       e.foe.big?'洛昆':e.foe.kind===2?'重装护卫':'赤鹫军'
     }
     if(settings.numbers)numbers.push({at:e.at,v:e.amount,life:.53,critical:e.critical});break;
    case 'shot':blink=.088;mag=.13;break;
    case 'damage':
     damage.push({a:targetYaw(g.p,e.foe),life:.813});if(damage.length>5)damage.shift();break;
+   case 'pickup':case 'putdown':
+    notice=(e.type==='pickup'?'已拾取　':'已放下　')+names[e.id];noteUntil=g.time+1.44;break;
+   case 'heal':notice='恢复完成';noteUntil=g.time+1.35;break;
    case 'message':notice=e.text;noteUntil=g.time+2.1;break;
    case 'station':
     notice='取得'+stations[e.id].file+'　·　'+stations[e.id].reward;noteUntil=g.time+3.46;
@@ -100,14 +107,14 @@ export function hud(canvas,settings){
   if(key)badge(key,C-w*.5+12*U,y,true);
   text(s,C+(key?17*U:0),y+.3*U,15.5,tone,625,'center')
  }
- function matchHeader(n,X,Y,mobile,compact){
-  const relay=n.mode==='relay',mine=teamColors[n.team],ping=max(0,round(n.ping||0));
+ function matchHeader(n,X,Y,mobile,compact,training){
+  const relay=n.mode!=='story',mine=teamColors[n.team],ping=max(0,round(n.ping||0));
   const latency=ping>180?'#ff9466':ping>90?'#ffd283':mine;
   c.save();shade();
-  const status=relay?'延迟  '+ping+' ms':teams[n.team]+'小队  ·  '+n.players.filter(a=>a[3]).length+' 人  ·  '+ping+' ms';
-  text(status,W-X,Y,13.5,white,620,'right');
+  const status=training?(training.scenario==='practice'?'目标演练':'3 对 3 演练'):relay?'延迟  '+ping+' ms':teams[n.team]+'小队  ·  '+n.players.filter(a=>a[3]).length+' 人  ·  '+ping+' ms';
+  if(!mobile)text(status,W-X,Y,13.5,white,620,'right');
   let bars=W-X-c.measureText(status).width-24*U;
-  for(let i=0;i<3;i++){
+  if(!training&&!mobile)for(let i=0;i<3;i++){
    const h=(5+i*4)*U;
    rect(bars+i*5*U,Y+6*U-h,3.2*U,h,i===0||i===1&&ping<=180||i===2&&ping<=90?latency:'#dde8df66')
   }
@@ -130,7 +137,14 @@ export function hud(canvas,settings){
    text(teams[team],105*side*U,1*U,14,color,680,'center');
    text(n.wins[team],66*side*U,1*U,24,white,740,'center','Arial')
   }
-  text(roundClock(n.left),0,.8*U,21.5,n.left<=10?'#ff9779':white,700,'center','Arial');
+  const timer=n.core?.site>=0?n.core.clock:n.left;
+  text(roundClock(timer),0,.8*U,21.5,timer<=10||n.core?.state==='armed'?'#ff9779':white,700,'center','Arial');
+  if(n.core){
+   const b=n.core,col=b.state==='armed'?'#ffbe74':b.attack===n.team?'#ffe3a3':'#95ebff';
+   card(0,37*U,366*U,28*U,.94);
+   shade(2);text(assignment(n,mobile),0,37*U,13.7,col,650,'center');
+   c.restore();return
+  }
   const s=signalStatus(n),y2=37*U;
   const label=n.owner<0&&!n.contested&&n.stage==='active'?
    (mobile?'接通信标':'靠近信标按 F 接通')+'  ·  传输 '+SECURE+' 秒':s.state+(s.remaining?'   '+s.remaining:'');
@@ -169,7 +183,7 @@ export function hud(canvas,settings){
   }
  }
  function matchNotice(g,mobile){
-  const n=g.net,relay=n.mode==='relay',roundName='第 '+n.round+' 回合';
+  const n=g.net,relay=n.mode!=='story',roundName='第 '+n.round+' 回合';
   const side=teams[n.team]+'小队',wait=max(1,Math.ceil(n.wait));
   let tag=side,title,hint,col=teamColors[n.team],size=29;
   if(n.delay>1.5){
@@ -180,16 +194,16 @@ export function hud(canvas,settings){
    tag=(relay?roundName+'   /   ':'合作战役   /   ')+side;
    if(relay&&n.round>1&&(n.round-1)%4===0)tag+='   ·   已交换出发方向';
    title=String(wait);size=44;
-   hint=relay?(mobile?'靠近信标互动接通':'靠近信标按 F 接通')+'   ·   传输 '+SECURE+' 秒即可获胜':'与小队一起夺取两份情报'
+   hint=n.core?role(n.core,n.team)+'   ·   '+(n.team===n.core.attack?'在 A 或 B 点按住互动键下包':'阻止下包或按住互动键拆包'):relay?(mobile?'靠近信标互动接通':'靠近信标按 F 接通')+'   ·   传输 '+SECURE+' 秒即可获胜':'与小队一起夺取两份情报'
   }else if(n.stage==='break'){
-   const final=n.wins.some(v=>v>=POINTS)||n.round>=18;
+   const final=!!g.training||n.wins.some(v=>v>=POINTS)||n.round>=18;
    col=teamColors[n.winner]||white;
    tag=roundName+'   /   '+(n.winner<0?'双方战平':teams[n.winner]+'队胜利');
    title=n.winner<0?'本回合平局':n.winner===n.team?'本回合获胜':'本回合失利';
    hint=n.reason+'   ·   '+wait+' 秒后'+(final?'查看结算':n.round%4===0?'交换出发方向':'进入下一回合')
   }else if(g.p.hp<=0){
    title=relay?'本回合已出局':'等待复活';
-   hint=relay?'下回合重新加入'+(mobile?'':'   ·   按住 N 查看战绩'):max(1,n.revive)+' 秒后重返行动'
+   hint=g.training?'等待演练结束':relay?'下回合重新加入'+(mobile?'':'   ·   按住 N 查看战绩'):max(1,n.revive)+' 秒后重返行动'
   }else return;
   c.save();plain();
   const scale=min(1,W/(403*U),H/(366*U));
@@ -201,17 +215,17 @@ export function hud(canvas,settings){
   text(hint,0,39*U,14.6,'#f2f4ed',550,'center');c.restore()
  }
  function scoreboard(n){
-  const relay=n.mode==='relay',groups=relay?[0,1]:[n.team],width=674;
+  const relay=n.mode!=='story',groups=relay?[0,1]:[n.team],width=674;
   const height=106+groups.length*34+n.players.length*32,scale=min(U,(W-24)/width,(H-32)/height);
   c.save();plain();rect(0,0,W,H,'#03080781');
   c.translate(C-width*scale/2,D-height*scale/2);c.scale(scale/U,scale/U);
   const t=(s,x,y,size,col=white,w=580,align='center')=>text(s,x*U,y*U,size,col,w,align);
   rect(0,0,width*U,height*U,'#0b110feb');
   rect(0,0,width*U,2*U,teamColors[n.team]);
-  t(relay?'夺讯对抗   /   第 '+n.round+' 回合':'合作战役   /   湄岚河口',21,28,19,white,700,'left');
-  t(relay?roundClock(n.left)+'   ·   先赢 '+POINTS+' 回合':'行动时间   '+roundClock(floor(n.time)),652,28,14,'#dae4db',550,'right');
+  t(relay?(n.core?'爆破模式':'夺讯对抗')+'   /   第 '+n.round+' 回合':'合作战役   /   湄岚河口',21,28,19,white,700,'left');
+  t(relay?roundClock(n.core?.site>=0?n.core.clock:n.left)+'   ·   先赢 '+POINTS+' 回合':'行动时间   '+roundClock(floor(n.time)),652,28,14,'#dae4db',550,'right');
   const cols=relay?[292,382,457,533,616]:[318,425,513,616];
-  const headings=relay?['状态','击败','出局','接通','延迟']:['状态','击败','阵亡','延迟'];
+  const headings=relay?['状态','击败','出局',n.core?'目标':'接通','延迟']:['状态','击败','阵亡','延迟'];
   t('队员',22,63,13,'#bdcabf',520,'left');
   headings.forEach((s,i)=>t(s,cols[i],63,13,'#bdcabf',520));
   let y=79;
@@ -263,24 +277,25 @@ export function hud(canvas,settings){
  }
  function draw(g,stage,dt,ctrl){
   const p=g.p,A=fade(p.aim),mobile=ctrl.touch;
-  const n=g.net,relay=n?.mode==='relay',compact=W<686*U;
+  const n=g.net,b=n?.core,relay=n?.mode==='relay',versus=relay||!!b,compact=W<686*U;
   const blocked=n&&(n.stage!=='active'||n.pause>0||n.delay>1.5||p.hp<=0);
   if(period!==null&&period!==n?.period)reset();
   period=n?.period??null;
   c.clearRect(0,0,W,H);c.save();shade();
   const X=max(W*.019,20*U),Y=H*.047+5*U;
-  const close=blocked?null:g.nearby(),near=relay&&close?.kind!=='relay'?null:close;
-  const markerTop=relay?(compact?Y+145*U:122*U):n&&g.phase===1?132*U:74*U;
+  const close=blocked?null:g.nearby(),near=relay&&close?.kind!=='relay'&&close?.kind!=='pack'?null:close;
+  const markerTop=versus?(compact?Y+145*U:122*U):n&&g.phase===1?132*U:74*U;
   if(g.stat.scope)scope(g,A);
   c.globalAlpha=1-.21*A;
-  rect(X,Y-10*U,5*U,21*U,relay?teamColors[n.team]:lime);
-  let task=relay?n.beacon?.name||'争夺信标':['夺取情报','击败洛昆','返回码头'][g.phase];
+  rect(X,Y-10*U,5*U,21*U,versus?teamColors[n.team]:lime);
+  let task=b?sector(p):relay?n.beacon?.name||'争夺信标':['夺取情报','击败洛昆','返回码头'][g.phase];
   text(task,X+17*U,Y,21,white,780);
-  const detail=relay?teams[n.team]+'小队  ·  第 '+n.round+' 回合':['情报  '+g.progress+' / 2','赤鹫军首领','登艇撤离'][g.phase];
-  text(detail,X+17*U,Y+24.5*U,13.8,relay?teamColors[n.team]:'#f0f1e9',570);
-  if(!relay&&W>H*1.26&&(!n||W>844*U))compass(p);
+  const detail=b?role(b,n.team)+'  ·  '+(g.training?'灰渡港':'第 '+n.round+' 回合'):relay?teams[n.team]+'小队  ·  第 '+n.round+' 回合':['情报  '+g.progress+' / 2','赤鹫军首领','登艇撤离'][g.phase];
+  text(detail,X+17*U,Y+24.5*U,13.8,versus?teamColors[n.team]:'#f0f1e9',570);
+  if(!versus&&W>H*1.26&&(!n||W>844*U))compass(p);
   c.globalAlpha=1;
-  if(n)matchHeader(n,X,Y,mobile,compact);
+  if(n)matchHeader(n,X,Y,mobile,compact,g.training);
+  if(b&&!compact&&A<.38&&!mobile&&H>410*U)plotPort(c,g,X,Y+46*U,min(135*U,.18*H),true);
   function marker(o,h,letter,color,tracked=false){
    const d=planar(p,o),screen=stage.project(o.x,h,o.z,W,H);
    let x=screen.x,y=screen.y;
@@ -296,7 +311,7 @@ export function hud(canvas,settings){
     }
    }else{
     y=clamp(y,markerTop,H*.68);
-    if((!tracked||relay)&&Math.hypot(C-x,D-y)<76*U)y=min(y,D-78*U);
+    if((!tracked||versus)&&Math.hypot(C-x,D-y)<76*U)y=min(y,D-78*U);
    }
    if(g.stat.scope&&A>.58&&!behind&&Math.hypot(x-C,y-D)<min(W,H)*.42){c.restore();return}
    if(A>.58&&abs(x-C)<.12*W&&abs(y-D)<.24*H){c.restore();return}
@@ -312,7 +327,12 @@ export function hud(canvas,settings){
    c.restore()
   }
   if(n&&!blocked)teammates(g,stage,A,markerTop);
-  if(relay){
+  if(b){
+   if(!blocked&&before(b)){
+    for(const site of sites)if(near?.kind!=='plant'||sites[near.id]!==site)marker(site,3.3,site.code,site.color)
+    if(b.state==='drop'&&near?.kind!=='recover')marker(b,b.y+.9,'◆','#ffbe74',true)
+   }else if(!blocked&&b.state==='armed'&&near?.kind!=='disarm')marker(b,b.y+1.03,sites[b.site].code,'#ffb674',true)
+  }else if(relay){
    if(n.beacon&&!near&&!blocked)marker(n.beacon,3.64,'',teamColors[n.owner]||lime,true)
   }else{
    stations.forEach((o,i)=>{if(!g.flags[i])marker(o,9.41,o.code,lime)});
@@ -344,21 +364,33 @@ export function hud(canvas,settings){
   text(Math.ceil(p.hp),hpX+length+31*U,hz+1*U,15,hue,720,'left','Arial,sans-serif');
   if(p.low||abs(p.lean)>.3)text((p.low?'蹲下　':'')+(abs(p.lean)>.3?p.lean<0?'向左探身':'向右探身':''),hpX,hz-24*U,13,'#dfebbe');
   let ammoX=W-X-57*U;
+  const held=p.action||p.tool;
+  let warn=!held&&p.charge<=(g.stat.scope?1:7);
+  if(!mobile&&!compact&&(!g.stat.scope||A<.7))text('I  背包    4  手雷 ×'+countIn(g.bag,1)+'    5  近战    6  恢复 ×'+countIn(g.bag,3),W-X,hz-57*U,12.7,'#e8eedf',600,'right');
+  if(held){
+   text(names[held]+(held===1?'  × '+countIn(g.bag,1):''),W-X,hz-4*U,20,held===3?'#cfff7d':'#98f1ed',720,'right');
+   if(!mobile)text(held===3?'恢复中':'1 – 3  切回主装备',W-X,hz-32*U,12.4,white,560,'right');
+  }else{
   icon(ammoX-68*U,hz-5*U,83*U,g.kind);
-  let warn=p.charge<=(g.stat.scope?1:7);
   text(String(p.charge).padStart(2,'0'),ammoX-13*U,hz-3.97*U,31+mag*14,warn?'#ff994a':white,740,'right','Arial,sans-serif');
   text('/ '+p.reserve,ammoX-5*U,hz-1.84*U,19,'#eff0e9',540,'left','Arial,sans-serif');
   if(g.stat.scope||p.swap>0||p.reload>0||g.time<1.76)text(g.stat.code+'   '+g.stat.name,W-X,hz-35*U,12.6,white,600,'right');
+  }
   // The animated reticle stays tied to the centre of the camera.
   plain();
   if(!blocked&&!p.climb&&A<.994&&p.run<.7&&p.reload<=0&&!p.swap){
    c.globalAlpha=clamp(1-A*1.32)*(1-p.run);
-   let spread=5.7+6.1*p.bob+8.43*p.heat+blink*28;
-   for(let i=0;i<4;i++){
-    const a=PI*i*.5,dx=cos(a)*U,dy=sin(a)*U,L=spread+7.86;
-    for(let [col,w] of [['#1518108a',3.1],['#f6f7ebed',1.63]])line(C+dx*spread,D+dy*spread,C+dx*L,D+dy*L,col,w)
+   const spread=5.3+5.6*p.bob+7.4*p.heat+blink*25;
+   const tint=held===3?'#d0ff88':held?'#93f5ff':'#e7ff87',dot=settings.reticle===1;
+   if(!dot)for(let i=0;i<4;i++){
+    const a=PI*i*.5,dx=cos(a)*U,dy=sin(a)*U,L=spread+6.94;
+    for(const [col,w] of [['#061310d9',3.5],[held?tint:'#fffff2',1.52]]){
+     if(settings.reticle===2||held){
+      start();c.arc(C,D,(spread+3.7)*U,a-.58,a+.58);stroke(col,w)
+     }else line(C+dx*spread,D+dy*spread,C+dx*L,D+dy*L,col,w)
+    }
    }
-   rect(C-1.1*U,D-1.1*U,2.2*U,2.2*U,'#fff');
+   start();c.arc(C,D,max(1.6,(dot?2.42:1.64)*U),0,2*PI);fill(tint);stroke('#061006',1.03);
   }
   c.globalAlpha=1;
   if(hit>0){
@@ -398,7 +430,22 @@ export function hud(canvas,settings){
     start();c.arc(C,D,21*U,-PI/2,2*PI*f-PI/2);stroke(lime,2.76);
     shade();text('换弹',C,D+43*U,14,white,520,'center')
    }else if(!p.climb&&warn&&A<.31&&!p.swap&&!mobile)prompt('换弹','R',D+101*U,'#ffdb94');
-   if(near?.kind==='relay'){
+   if(p.action===3){
+    start();c.arc(C,D,21*U,-PI/2,2*PI*clamp(1-p.actionT/1.2)-PI/2);stroke(lime,2.76);
+    shade();text('恢复中',C,D+43*U,14,white,520,'center')
+   }
+   if(near?.kind==='pack'){
+    prompt(g.bag.includes(0)?'拾取  '+names[near.o.item]:'背包已满',mobile?null:g.bag.includes(0)?'F':'I',H*.761,'#bfffe4')
+   }else if(near?.kind==='recover'){
+    prompt('拾取爆破包',mobile?null:'F',H*.761,'#ffe0a2')
+   }else if(near?.kind==='plant'||near?.kind==='disarm'){
+    const own=b.user===n.self,working=b.progress>0&&own,plant=near.kind==='plant';
+    const label=plant?'下包':'拆包',col=plant?'#ffd172':'#79ebff';
+    prompt(working?label+'中　'+round(b.progress*100)+'%':(mobile?'按住互动':'按住 F ')+label+(plant?'  3 秒':'  4 秒'),null,H*.746,col);
+    if(working){
+     rect(C-100*U,H*.746+23*U,200*U,5*U,'#07120bda');rect(C-100*U,H*.746+23*U,200*U*b.progress,5*U,col)
+    }
+   }else if(near?.kind==='relay'){
     if(n.owner!==n.team)prompt(n.owner<0?'接通信标':'夺回信标',mobile?null:'F',H*.761,teamColors[n.team])
    }else if(near&&A<.28&&p.run<.45&&g.combat<2.1&&!p.reload){
     let what=near.kind==='loot'?'拾取  '+near.o.name:near.kind==='station'?'取得  '+near.o.file:'登艇撤离';
@@ -420,7 +467,7 @@ export function hud(canvas,settings){
    let message=ctrl.showTip?'点击接管视角　·　也可拖动转向，点按或按 V 开火':'点击画面控制视角    ·    H 操作指南';
    card(C,H-31*U,454*U,30*U,.9);shade(3);text(message,C,H-31*U,13.28,white,560,'center')
   }else if(!n&&!mobile&&!g.touched&&g.time>3){
-   shade();card(C,H-31*U,311*U,28*U,.81);text('Q  地图   ·   Tab  武器库   ·   H  操作',C,H-31*U,12.88,'#e9eadd',520,'center')
+   shade();card(C,H-31*U,311*U,28*U,.81);text('M  地图   ·   I  背包   ·   H  操作',C,H-31*U,12.88,'#e9eadd',520,'center')
   }
   if(n){
    if(ctrl.board)scoreboard(n);
